@@ -58,18 +58,18 @@
 <body class="bg-slate-100 text-slate-800 antialiased selection:bg-blue-600 selection:text-white">
 
     <!-- ==================== MODAL AKTIVASI / UPGRADE LISENSI PRO ==================== -->
-    <div id="licenseActivationScreen" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[110] hidden items-center justify-center p-4">
+    <div id="licenseActivationScreen" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[110] hidden items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden border border-slate-200 relative">
-            <button onclick="closeLicenseModal()" class="absolute top-4 right-4 text-indigo-100 hover:text-white bg-white/10 hover:bg-white/20 p-1.5 rounded-xl transition-all" title="Tutup & Lanjut Mode Gratis">
+            <button onclick="closeLicenseModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 bg-slate-100 hover:bg-slate-200 p-1.5 rounded-xl transition-all" title="Tutup & Lanjut Mode Gratis">
                 <i data-lucide="x" class="w-5 h-5"></i>
             </button>
-            <div class="bg-indigo-700 text-white p-6 text-center space-y-2">
-                <div class="w-14 h-14 bg-white/15 rounded-2xl mx-auto flex items-center justify-center shadow-lg">
-                    <i data-lucide="crown" class="w-7 h-7 text-amber-300"></i>
+            <div class="bg-white border-b border-slate-100 text-slate-800 p-6 text-center space-y-2">
+                <div class="w-14 h-14 bg-indigo-50 border border-indigo-100 rounded-2xl mx-auto flex items-center justify-center shadow-sm">
+                    <i data-lucide="crown" class="w-7 h-7 text-amber-500"></i>
                 </div>
-                <span class="inline-block px-2.5 py-0.5 bg-indigo-900/60 text-indigo-100 rounded-full text-[10px] font-bold uppercase tracking-wider">Upgrade ke Versi PRO</span>
-                <h2 class="text-xl font-bold tracking-tight">Aktivasi Lisensi Kasir Konter</h2>
-                <p class="text-xs text-indigo-100">Buka semua fitur penuh: Unlimited Data, Kirim Info & Nota WA, Kunci PIN, Cloud Sync, dan Export Laporan.</p>
+                <span class="inline-block px-2.5 py-0.5 bg-indigo-50 text-indigo-700 border border-indigo-100 rounded-full text-[10px] font-bold uppercase tracking-wider">Upgrade ke Versi PRO</span>
+                <h2 class="text-xl font-bold tracking-tight text-slate-900">Aktivasi Lisensi Kasir Konter</h2>
+                <p class="text-xs text-slate-500">Buka semua fitur penuh: Unlimited Data, Kirim Info & Nota WA, Kunci PIN, Cloud Sync, dan Export Laporan.</p>
             </div>
 
             <form onsubmit="handleLicenseActivation(event)" class="p-6 space-y-4">
@@ -101,14 +101,14 @@
     </div>
 
     <!-- ==================== LAYAR KUNCI & LOGIN WAJIB (LOCK SCREEN - KHUSUS PRO) ==================== -->
-    <div id="appLockScreen" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-[100] hidden items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden border border-slate-200">
-            <div class="bg-slate-900 text-white p-6 text-center space-y-2">
-                <div class="w-14 h-14 bg-blue-600 rounded-2xl mx-auto flex items-center justify-center shadow-lg shadow-blue-600/30">
-                    <i data-lucide="shield-lock" class="w-7 h-7 text-white"></i>
+    <div id="appLockScreen" class="fixed inset-0 bg-slate-100/95 backdrop-blur-md z-[100] hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-xl overflow-hidden border border-slate-200">
+            <div class="bg-white border-b border-slate-100 text-slate-800 p-6 text-center space-y-2">
+                <div class="w-14 h-14 bg-blue-50 border border-blue-100 rounded-2xl mx-auto flex items-center justify-center shadow-sm">
+                    <i data-lucide="shield-lock" class="w-7 h-7 text-blue-600"></i>
                 </div>
-                <h2 id="lockStoreTitle" class="text-xl font-bold tracking-tight">TechFix Cell & Repair</h2>
-                <p id="lockSubtitle" class="text-xs text-slate-400">Sekali Login • Amankan Kasir dengan Akun & Kode PIN</p>
+                <h2 id="lockStoreTitle" class="text-xl font-bold tracking-tight text-slate-900">TechFix Cell & Repair</h2>
+                <p id="lockSubtitle" class="text-xs text-slate-500">Sekali Login • Amankan Kasir dengan Akun & Kode PIN</p>
             </div>
 
             <!-- MODE A: BUKA KUNCI CEPAT DENGAN PIN -->
@@ -171,6 +171,601 @@
                     Lewati Cloud & Simpan PIN Lokal (Offline)
                 </button>
             </form>
+        </div>
+    </div>
+
+    <!-- ==================== APLIKASI UTAMA (MAIN APP CONTAINER) ==================== -->
+    <div id="mainAppContainer" class="min-h-screen flex flex-col lg:flex-row">
+        <!-- Sidebar Navigasi -->
+        <aside class="w-full lg:w-64 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex-shrink-0 flex flex-col justify-between">
+            <div>
+                <!-- Identitas & Ikon Konter -->
+                <div class="p-4 lg:p-5 border-b border-slate-100 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-600/20 flex-shrink-0">
+                            <i data-lucide="smartphone" class="w-5 h-5"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <h1 id="brandTitleDisplay" class="font-bold text-slate-900 text-sm lg:text-base truncate">TechFix Cell & Repair</h1>
+                                <span id="sidebarPlanBadge" class="px-1.5 py-0.5 text-[9px] font-extrabold uppercase rounded bg-amber-500 text-slate-950 flex-shrink-0">GRATIS</span>
+                            </div>
+                            <p id="brandSubtitleDisplay" class="text-[11px] text-slate-500 truncate">Kasir & Servis HP</p>
+                        </div>
+                    </div>
+                    <button onclick="openSettingsModal()" class="lg:hidden p-2 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200" title="Pengaturan">
+                        <i data-lucide="settings" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Tombol Menu Utama Tepat di Bawah Ikon Konter -->
+                <nav class="p-2.5 lg:p-3 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-1 gap-1.5">
+                    <button id="nav-kasir" onclick="switchTab('kasir')" class="nav-btn bg-blue-600 text-white shadow-md px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center lg:justify-start gap-2.5 transition-all">
+                        <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                        <span>Kasir / POS</span>
+                    </button>
+                    <button id="nav-servis" onclick="switchTab('servis')" class="nav-btn text-slate-600 hover:text-slate-900 hover:bg-slate-100 px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center lg:justify-start justify-between gap-2 transition-all">
+                        <div class="flex items-center gap-2.5">
+                            <i data-lucide="wrench" class="w-4 h-4"></i>
+                            <span>Antrean Servis</span>
+                        </div>
+                        <span id="badge-servis" class="px-1.5 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-800 rounded-full">0</span>
+                    </button>
+                    <button id="nav-produk" onclick="switchTab('produk')" class="nav-btn text-slate-600 hover:text-slate-900 hover:bg-slate-100 px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center lg:justify-start gap-2.5 transition-all">
+                        <i data-lucide="package" class="w-4 h-4"></i>
+                        <span>Sparepart & Jasa</span>
+                    </button>
+                    <button id="nav-riwayat" onclick="switchTab('riwayat')" class="nav-btn text-slate-600 hover:text-slate-900 hover:bg-slate-100 px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center lg:justify-start gap-2.5 transition-all">
+                        <i data-lucide="file-text" class="w-4 h-4"></i>
+                        <span>Riwayat & Laporan</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Info Status Cloud & Akun di Bagian Bawah Sidebar (Desktop) -->
+            <div class="hidden lg:block p-4 border-t border-slate-100 space-y-3 bg-slate-50/60">
+                <button id="btnSidebarUpgrade" onclick="openLicenseModal()" class="w-full py-2.5 px-3 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white rounded-xl text-xs font-bold shadow-sm flex items-center justify-center gap-1.5 transition-all">
+                    <i data-lucide="crown" class="w-3.5 h-3.5 text-amber-300"></i> Upgrade Lisensi PRO
+                </button>
+
+                <div class="p-3 bg-white rounded-xl border border-slate-200/80 space-y-2">
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span class="flex items-center gap-1.5 font-medium text-slate-600">
+                            <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                            <span id="cloudStatusText">Mode Gratis (Lokal)</span>
+                        </span>
+                        <button id="btnSyncNow" onclick="syncFromSupabase(false)" class="hidden text-blue-600 hover:underline font-semibold" title="Sinkronkan Sekarang">Sync</button>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] pt-1.5 border-t border-slate-100">
+                        <span id="authUserEmail" class="text-slate-500 truncate max-w-[130px]">Mode Gratis (Trial)</span>
+                        <button id="btnAuthSidebar" onclick="openAuthModal()" class="text-blue-600 hover:underline font-semibold">Login</button>
+                    </div>
+                </div>
+
+                <div class="text-[11px] text-slate-400 px-1">
+                    <p id="storeNameDisplay" class="font-semibold text-slate-600 truncate">TechFix Cell & Repair</p>
+                    <p id="storeAddressDisplay" class="truncate">Jl. Raya Teknologi No. 45, Blok A</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Area Konten Utama -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <!-- Top Header -->
+            <header class="bg-white border-b border-slate-200 px-4 lg:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30">
+                <div>
+                    <h2 id="pageTitle" class="font-bold text-slate-800 text-base lg:text-lg">Kasir & Transaksi</h2>
+                    <p id="currentDate" class="text-[11px] text-slate-400">Memuat tanggal...</p>
+                </div>
+
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button id="btnHeaderUpgrade" onclick="openLicenseModal()" class="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all">
+                        <i data-lucide="crown" class="w-3.5 h-3.5 text-amber-600"></i>
+                        <span>Upgrade PRO</span>
+                    </button>
+                    <button onclick="triggerInstallApp()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all" title="Download / Pasang Aplikasi ke Layar Utama">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline">Install App</span>
+                    </button>
+                    <button onclick="lockAppNow()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all" title="Kunci Layar Kasir dengan PIN">
+                        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline">Kunci</span>
+                    </button>
+                    <button onclick="openAuthModal()" class="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all">
+                        <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+                        <span id="headerAuthText">Mode Trial</span>
+                    </button>
+                    <button onclick="openSettingsModal()" class="hidden lg:flex p-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition-all" title="Pengaturan Toko & Database">
+                        <i data-lucide="settings" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Banner Info Trial / Peringatan Permission Supabase -->
+            <div id="freeTrialBanner" class="bg-amber-50 border-b border-amber-200 px-4 lg:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-amber-600 flex-shrink-0"></i>
+                    <span>Anda menggunakan <strong>Versi Gratis (Trial)</strong>. Aktivasi Lisensi PRO untuk membuka Kirim Nota WA, Kunci PIN, Cloud Sync & Unlimited Data.</span>
+                </div>
+                <button onclick="openLicenseModal()" class="px-3 py-1 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-lg text-[11px] transition-all">Aktivasi Sekarang</button>
+            </div>
+
+            <div id="supabasePermBanner" class="hidden bg-rose-50 border-b border-rose-200 px-4 lg:px-6 py-2.5 flex items-center justify-between gap-2 text-xs text-rose-800">
+                <span><strong>Peringatan Cloud (42501):</strong> Izin akses tabel Supabase ditolak. Buka Pengaturan > Lihat Kode SQL Tabel.</span>
+                <button onclick="openSettingsModal()" class="underline font-bold">Perbaiki</button>
+            </div>
+
+            <!-- ==================== TAB 1: KASIR / POS ==================== -->
+            <main id="tab-kasir" class="tab-content p-4 lg:p-6 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <!-- Kiri: Katalog Produk & Servis Siap Bayar -->
+                <div class="lg:col-span-7 xl:col-span-8 space-y-4">
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                        <div class="relative">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="posSearch" oninput="renderPosCatalog()" placeholder="Cari sparepart, jasa servis, atau nama pelanggan..." class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+
+                        <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+                            <button onclick="filterPosCategory('all', this)" class="pos-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 text-white whitespace-nowrap">Semua</button>
+                            <button onclick="filterPosCategory('servis_siap', this)" class="pos-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">Servis Selesai</button>
+                            <button onclick="filterPosCategory('Sparepart', this)" class="pos-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">Sparepart</button>
+                            <button onclick="filterPosCategory('Jasa', this)" class="pos-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">Jasa</button>
+                            <button onclick="filterPosCategory('Aksesoris', this)" class="pos-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">Aksesoris</button>
+                        </div>
+
+                        <!-- Tambah Item Manual Cepat -->
+                        <div class="pt-2 border-t border-slate-100 flex flex-col sm:flex-row gap-2">
+                            <input type="text" id="customItemName" placeholder="Nama item / jasa manual..." class="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <div class="flex gap-2">
+                                <input type="number" id="customItemPrice" placeholder="Harga (Rp)" class="w-32 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <button onclick="addCustomItemToCart()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-xl whitespace-nowrap">+ Tambah</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="posCatalogGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+                </div>
+
+                <!-- Kanan: Keranjang & Pembayaran -->
+                <div class="lg:col-span-5 xl:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 lg:p-5 space-y-4 lg:sticky lg:top-20">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                            <i data-lucide="shopping-bag" class="w-4 h-4 text-blue-600"></i> Keranjang Transaksi
+                        </h3>
+                        <button onclick="clearCart()" class="text-xs text-rose-600 hover:underline font-medium">Kosongkan</button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input type="text" id="cartCustomerName" placeholder="Nama Pelanggan (Opsional)" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <input type="tel" id="cartCustomerPhone" placeholder="No. WA (0812...)" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <div id="cartItemsList" class="max-h-64 overflow-y-auto space-y-2 pr-1"></div>
+
+                    <div class="border-t border-slate-100 pt-3 space-y-2.5 text-xs">
+                        <div class="flex justify-between text-slate-500">
+                            <span>Subtotal</span>
+                            <span id="cartSubtotal" class="font-semibold text-slate-700">Rp 0</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-slate-500">Diskon (Rp)</span>
+                            <input type="number" id="cartDiscount" value="0" min="0" oninput="updateCartTotals()" class="w-28 text-right px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-lg font-semibold">
+                        </div>
+                        <div class="flex justify-between items-center pt-2 border-t border-dashed border-slate-200">
+                            <span class="font-bold text-slate-800 text-sm">Total Tagihan</span>
+                            <span id="cartTotal" class="font-extrabold text-blue-600 text-lg">Rp 0</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5 pt-2 border-t border-slate-100">
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[11px] font-medium text-slate-500 mb-1">Metode Bayar</label>
+                                <select id="paymentMethod" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="Tunai">Tunai / Cash</option>
+                                    <option value="QRIS">QRIS</option>
+                                    <option value="Transfer">Transfer Bank</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-medium text-slate-500 mb-1">Uang Diterima</label>
+                                <input type="number" id="amountPaid" oninput="calculateChange()" placeholder="Pas / Nominal" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between items-center bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">
+                            <span class="text-xs text-slate-500">Kembalian</span>
+                            <span id="changeAmount" class="font-bold text-slate-600 text-sm">Rp 0</span>
+                        </div>
+
+                        <button onclick="processCheckout()" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm rounded-xl shadow-lg shadow-blue-600/20 transition-all flex items-center justify-center gap-2">
+                            <i data-lucide="check-circle-2" class="w-4 h-4"></i> Bayar & Cetak Struk
+                        </button>
+                    </div>
+                </div>
+            </main>
+
+            <!-- ==================== TAB 2: ANTREAN SERVIS HP ==================== -->
+            <main id="tab-servis" class="tab-content hidden p-4 lg:p-6 space-y-5">
+                <!-- Statistik Status Servis -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <p class="text-xs text-slate-500">Menunggu Dicek</p>
+                        <p id="stat-pending" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <p class="text-xs text-slate-500">Sedang Dikerjakan</p>
+                        <p id="stat-progress" class="text-2xl font-extrabold text-blue-600 mt-1">0</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <p class="text-xs text-slate-500">Selesai (Siap Ambil)</p>
+                        <p id="stat-done" class="text-2xl font-extrabold text-emerald-600 mt-1">0</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <p class="text-xs text-slate-500">Sudah Diambil</p>
+                        <p id="stat-picked" class="text-2xl font-extrabold text-slate-700 mt-1">0</p>
+                    </div>
+                </div>
+
+                <!-- Filter & Tombol Tambah Servis -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-3 justify-between">
+                    <div class="flex flex-col sm:flex-row gap-2 flex-1">
+                        <input type="text" id="serviceSearch" oninput="renderServiceList()" placeholder="Cari No. Nota, Nama Pelanggan, atau Tipe HP..." class="flex-1 px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <select id="serviceStatusFilter" onchange="renderServiceList()" class="px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="all">Semua Status</option>
+                            <option value="Menunggu">Menunggu</option>
+                            <option value="Dikerjakan">Dikerjakan</option>
+                            <option value="Selesai">Selesai</option>
+                            <option value="Diambil">Diambil</option>
+                        </select>
+                    </div>
+                    <button onclick="openNewServiceModal()" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-sm flex items-center justify-center gap-1.5">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Terima Servis Baru
+                    </button>
+                </div>
+
+                <div id="serviceListGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+            </main>
+
+            <!-- ==================== TAB 3: SPAREPART & JASA ==================== -->
+            <main id="tab-produk" class="tab-content hidden p-4 lg:p-6 space-y-4">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between gap-3">
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-sm">Daftar Harga Sparepart, Jasa & Aksesoris</h3>
+                        <p class="text-xs text-slate-500">Kelola stok barang dan tarif jasa servis konter Anda.</p>
+                    </div>
+                    <button onclick="openProductModal()" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-sm flex items-center gap-1.5">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Tambah Item
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase">
+                                <th class="py-3 px-4 font-bold">Nama Item / Jasa</th>
+                                <th class="py-3 px-4 font-bold">Kategori</th>
+                                <th class="py-3 px-4 font-bold">Harga</th>
+                                <th class="py-3 px-4 font-bold">Stok</th>
+                                <th class="py-3 px-4 font-bold text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productTableBody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </main>
+
+            <!-- ==================== TAB 4: RIWAYAT & LAPORAN ==================== -->
+            <main id="tab-riwayat" class="tab-content hidden p-4 lg:p-6 space-y-5">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <p class="text-xs text-slate-500">Omzet Hari Ini</p>
+                        <p id="rev-today" class="text-2xl font-extrabold text-emerald-600 mt-1">Rp 0</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <p class="text-xs text-slate-500">Total Seluruh Omzet</p>
+                        <p id="rev-total" class="text-2xl font-extrabold text-blue-600 mt-1">Rp 0</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-slate-500">Jumlah Transaksi</p>
+                            <p id="rev-count" class="text-2xl font-extrabold text-slate-800 mt-1">0 Nota</p>
+                        </div>
+                        <button onclick="exportDataCSV()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i> Export CSV
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase">
+                                <th class="py-3 px-4 font-bold">No. Nota</th>
+                                <th class="py-3 px-4 font-bold">Waktu</th>
+                                <th class="py-3 px-4 font-bold">Pelanggan</th>
+                                <th class="py-3 px-4 font-bold">Rincian Item</th>
+                                <th class="py-3 px-4 font-bold">Total</th>
+                                <th class="py-3 px-4 font-bold text-right">Struk</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL TAMBAH / EDIT SERVIS ==================== -->
+    <div id="serviceModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 id="serviceModalTitle" class="font-bold text-slate-800 text-base">Form Penerimaan Servis HP</h3>
+                <button onclick="closeModal('serviceModal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="serviceForm" onsubmit="saveService(event, false)" class="p-6 space-y-3.5 overflow-y-auto text-xs">
+                <input type="hidden" id="srvId">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Nama Pelanggan *</label>
+                        <input type="text" id="srvCustomer" required placeholder="Contoh: Budi Santoso" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">No. WhatsApp *</label>
+                        <input type="tel" id="srvPhone" required placeholder="08123456789" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Merek & Tipe HP *</label>
+                        <input type="text" id="srvDevice" required placeholder="Contoh: iPhone 11 / Poco X3" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Sandi / Pola / Kelengkapan</label>
+                        <input type="text" id="srvPasscode" placeholder="Pola L / Tanpa SIM" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Keluhan / Kerusakan *</label>
+                    <textarea id="srvIssue" rows="2" required placeholder="Contoh: Ganti LCD OLED, baterai kembung..." class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Estimasi Biaya (Rp)</label>
+                        <input type="number" id="srvCost" value="0" min="0" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Status</label>
+                        <select id="srvStatus" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="Menunggu">Menunggu</option>
+                            <option value="Dikerjakan">Dikerjakan</option>
+                            <option value="Selesai">Selesai</option>
+                            <option value="Diambil">Diambil</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Garansi</label>
+                        <select id="srvWarranty" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="Tanpa Garansi">Tanpa Garansi</option>
+                            <option value="7 Hari">7 Hari</option>
+                            <option value="14 Hari">14 Hari</option>
+                            <option value="30 Hari (1 Bulan)" selected>30 Hari (1 Bulan)</option>
+                            <option value="90 Hari (3 Bulan)">90 Hari (3 Bulan)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="pt-3 flex flex-col sm:flex-row gap-2">
+                    <button type="submit" class="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl">Simpan Data Servis</button>
+                    <button type="button" onclick="saveServiceAndSendWa()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl flex items-center justify-center gap-1.5">
+                        <i data-lucide="message-circle" class="w-4 h-4"></i> Simpan & Kirim Nota WA
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL PRODUK / SPAREPART ==================== -->
+    <div id="productModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 id="productModalTitle" class="font-bold text-slate-800 text-base">Tambah Item Katalog</h3>
+                <button onclick="closeModal('productModal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="productForm" onsubmit="saveProduct(event)" class="p-6 space-y-3.5 text-xs">
+                <input type="hidden" id="prodId">
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Nama Sparepart / Jasa *</label>
+                    <input type="text" id="prodName" required placeholder="Contoh: LCD Vivo Y12 Original" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Kategori</label>
+                        <select id="prodCategory" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="Sparepart">Sparepart</option>
+                            <option value="Jasa">Jasa</option>
+                            <option value="Aksesoris">Aksesoris</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Stok Awal</label>
+                        <input type="number" id="prodStock" value="1" min="0" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Harga Jual (Rp) *</label>
+                    <input type="number" id="prodPrice" required min="0" placeholder="150000" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <button type="submit" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl mt-2">Simpan Item</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL STRUK DIGITAL ==================== -->
+    <div id="receiptModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between no-print">
+                <h3 class="font-bold text-slate-800 text-sm">Struk Pembayaran</h3>
+                <button onclick="closeModal('receiptModal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div id="receiptContent" class="p-6 text-xs font-mono bg-white"></div>
+            <div class="p-4 bg-slate-50 border-t border-slate-100 flex gap-2 no-print">
+                <button onclick="window.print()" class="flex-1 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5">
+                    <i data-lucide="printer" class="w-4 h-4"></i> Cetak
+                </button>
+                <button id="btnShareWa" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5">
+                    <i data-lucide="message-circle" class="w-4 h-4"></i> Kirim WA
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL KIRIM WHATSAPP PELANGGAN ==================== -->
+    <div id="waModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                    <i data-lucide="message-circle" class="w-4 h-4 text-emerald-600"></i> Kirim Info WhatsApp Pelanggan
+                </h3>
+                <button onclick="closeModal('waModal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="p-6 space-y-3 text-xs">
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <p class="font-bold text-slate-800" id="waTargetName">-</p>
+                    <p class="text-slate-500">Nomor WA: <span id="waTargetPhone" class="font-mono font-semibold text-emerald-700">-</span></p>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                    <button type="button" onclick="applyWaTemplate('terima')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 rounded-lg font-semibold">Tanda Terima</button>
+                    <button type="button" onclick="applyWaTemplate('konfirmasi')" class="px-2.5 py-1 bg-amber-100 text-amber-800 hover:bg-amber-200 rounded-lg font-semibold">Konfirmasi Biaya</button>
+                    <button type="button" onclick="applyWaTemplate('selesai')" class="px-2.5 py-1 bg-emerald-100 text-emerald-800 hover:bg-emerald-200 rounded-lg font-semibold">Servis Selesai</button>
+                    <button type="button" onclick="applyWaTemplate('kendala')" class="px-2.5 py-1 bg-rose-100 text-rose-800 hover:bg-rose-200 rounded-lg font-semibold">Batal / Kendala</button>
+                </div>
+                <textarea id="waMessageText" rows="7" class="w-full p-3 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 leading-relaxed"></textarea>
+                <button onclick="executeSendWa()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl flex items-center justify-center gap-2">
+                    <i data-lucide="send" class="w-4 h-4"></i> Buka WhatsApp & Kirim Pesan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL LOGIN AKUN SUPABASE ==================== -->
+    <div id="authModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 id="authModalTitle" class="font-bold text-slate-800 text-base">Login Akun Konter</h3>
+                <button onclick="closeModal('authModal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div id="authLoggedInView" class="hidden p-6 space-y-4 text-center text-xs">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 mx-auto flex items-center justify-center">
+                    <i data-lucide="check-circle" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <p class="text-slate-500">Anda sedang masuk sebagai:</p>
+                    <p id="loggedInEmailDisplay" class="font-bold text-slate-800 text-sm mt-0.5">-</p>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="syncFromSupabase(false)" class="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl">Sinkronkan Cloud</button>
+                    <button onclick="handleLogout()" class="flex-1 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold rounded-xl">Keluar (Logout)</button>
+                </div>
+            </div>
+            <form id="authForm" onsubmit="handleAuthSubmit(event)" class="p-6 space-y-4 text-xs">
+                <div class="flex bg-slate-100 p-1 rounded-xl font-semibold">
+                    <button type="button" id="tabLoginMode" onclick="setAuthMode('login')" class="flex-1 py-2 rounded-lg bg-white text-blue-600 shadow-sm">Masuk</button>
+                    <button type="button" id="tabRegisterMode" onclick="setAuthMode('register')" class="flex-1 py-2 rounded-lg text-slate-500">Daftar Baru</button>
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Email *</label>
+                    <input type="email" id="authEmail" required placeholder="admin@konter.com" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Password *</label>
+                    <input type="password" id="authPassword" required minlength="6" placeholder="Min. 6 karakter" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl">
+                </div>
+                <div id="authErrorBox" class="hidden p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl"></div>
+                <button type="submit" id="btnAuthSubmit" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl">Masuk Sekarang</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL PENGATURAN TOKO & DATABASE ==================== -->
+    <div id="settingsModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 class="font-bold text-slate-800 text-base">Pengaturan Toko & Database</h3>
+                <button onclick="closeModal('settingsModal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="saveSettings(event)" class="p-6 space-y-4 overflow-y-auto text-xs">
+                <!-- Status Lisensi -->
+                <div id="settingsLicenseBox" class="bg-amber-50 p-3.5 rounded-xl border border-amber-200 flex items-center justify-between gap-2">
+                    <div>
+                        <span id="settingsLicenseStatusTitle" class="font-bold text-amber-900 block">Paket: Mode Gratis (Trial)</span>
+                        <span id="settingsLicenseInfo" class="text-[11px] text-amber-700">Maks. 5 item katalog & 3 antrean servis</span>
+                    </div>
+                    <button type="button" id="btnSettingsActivatePro" onclick="closeModal('settingsModal'); openLicenseModal();" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg whitespace-nowrap">Upgrade PRO</button>
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Nama Toko / Konter *</label>
+                    <input type="text" id="setStoreName" required class="w-full px-3.5 py-2 border border-slate-300 rounded-xl font-semibold">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">No. Telepon / WA Konter</label>
+                    <input type="text" id="setStorePhone" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Alamat Lengkap</label>
+                    <input type="text" id="setStoreAddress" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Catatan Kaki Struk (Syarat Garansi)</label>
+                    <textarea id="setStoreFooter" rows="2" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl"></textarea>
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Kode PIN Kunci Layar (4-6 Angka - Khusus PRO)</label>
+                    <input type="password" id="setSecurityPin" inputmode="numeric" maxlength="6" placeholder="Contoh: 1234" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl font-mono">
+                </div>
+
+                <!-- Koneksi Supabase -->
+                <div class="p-4 bg-emerald-50/70 border border-emerald-200 rounded-2xl space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold text-emerald-900">Koneksi Cloud Supabase (PRO)</span>
+                        <button type="button" onclick="toggleSqlGuide()" class="text-emerald-700 underline font-semibold">Lihat Kode SQL Tabel</button>
+                    </div>
+                    <div id="sqlGuideBox" class="hidden space-y-2">
+                        <textarea id="supabaseSqlCode" readonly rows="5" class="w-full p-2 bg-white border border-emerald-300 rounded-lg font-mono text-[10px]">CREATE TABLE IF NOT EXISTS products (id text primary key, name text, category text, price numeric, stock numeric);
+CREATE TABLE IF NOT EXISTS services (id text primary key, date text, customer text, phone text, device text, passcode text, issue text, cost numeric, status text, warranty text);
+CREATE TABLE IF NOT EXISTS transactions (id text primary key, timestamp text, date_only text, customer text, phone text, items jsonb, subtotal numeric, discount numeric, total numeric, paid numeric, change numeric, method text);
+CREATE TABLE IF NOT EXISTS store_settings (id int primary key, name text, address text, phone text, footer text);</textarea>
+                        <button type="button" onclick="copySqlScript()" class="px-3 py-1 bg-emerald-700 text-white rounded-lg font-semibold">Salin Kode SQL</button>
+                    </div>
+                    <input type="text" id="setSupabaseUrl" placeholder="Supabase Project URL" class="w-full px-3 py-2 bg-white border border-emerald-200 rounded-xl">
+                    <input type="text" id="setSupabaseKey" placeholder="Supabase Anon / Publishable Key" class="w-full px-3 py-2 bg-white border border-emerald-200 rounded-xl">
+                    <div class="flex gap-2">
+                        <button type="button" onclick="testAndSyncSupabase()" class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl">Tes & Sinkronkan</button>
+                        <button type="button" onclick="pushLocalToSupabase()" class="flex-1 py-2 bg-white border border-emerald-300 text-emerald-800 font-bold rounded-xl">Upload Data Lokal</button>
+                    </div>
+                </div>
+
+                <div class="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100">
+                    <button type="button" onclick="clearAllDemoData()" class="text-rose-600 hover:underline font-semibold">Kosongkan Semua Data</button>
+                    <button type="submit" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl">Simpan Pengaturan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL PANDUAN INSTALL PWA ==================== -->
+    <div id="installGuideModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 text-xs">
+            <div class="flex items-center justify-between">
+                <h3 class="font-bold text-slate-800 text-sm">Pasang Aplikasi ke HP / Laptop</h3>
+                <button onclick="closeModal('installGuideModal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="space-y-2 text-slate-600 leading-relaxed">
+                <p><strong>Android (Chrome):</strong> Tekan ikon <strong>titik tiga (⋮)</strong> di pojok kanan atas browser lalu pilih <strong>"Tambahkan ke Layar utama"</strong> atau <strong>"Install aplikasi"</strong>.</p>
+                <p><strong>iPhone (Safari):</strong> Tekan ikon <strong>Bagikan (Share)</strong> di bagian bawah layar lalu pilih <strong>"Tambah ke Layar Utama"</strong>.</p>
+            </div>
+            <button onclick="closeModal('installGuideModal')" class="w-full py-2.5 bg-blue-600 text-white font-bold rounded-xl">Mengerti</button>
         </div>
     </div>
 
