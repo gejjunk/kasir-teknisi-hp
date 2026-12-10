@@ -1,0 +1,2766 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>TechFix POS - Kasir & Manajemen Servis HP</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Supabase JS SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #receiptModal, #receiptContent, #receiptContent * {
+                visibility: visible;
+            }
+            #receiptModal {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white;
+                padding: 0;
+                margin: 0;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased selection:bg-blue-600 selection:text-white">
+
+    <!-- ==================== MODAL AKTIVASI / UPGRADE LISENSI PRO ==================== -->
+    <div id="licenseActivationScreen" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[110] hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden border border-slate-200 relative">
+            <button onclick="closeLicenseModal()" class="absolute top-4 right-4 text-indigo-100 hover:text-white bg-white/10 hover:bg-white/20 p-1.5 rounded-xl transition-all" title="Tutup & Lanjut Mode Gratis">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div class="bg-indigo-700 text-white p-6 text-center space-y-2">
+                <div class="w-14 h-14 bg-white/15 rounded-2xl mx-auto flex items-center justify-center shadow-lg">
+                    <i data-lucide="crown" class="w-7 h-7 text-amber-300"></i>
+                </div>
+                <span class="inline-block px-2.5 py-0.5 bg-indigo-900/60 text-indigo-100 rounded-full text-[10px] font-bold uppercase tracking-wider">Upgrade ke Versi PRO</span>
+                <h2 class="text-xl font-bold tracking-tight">Aktivasi Lisensi Kasir Konter</h2>
+                <p class="text-xs text-indigo-100">Buka semua fitur penuh: Unlimited Data, Kirim Info & Nota WA, Kunci PIN, Cloud Sync, dan Export Laporan.</p>
+            </div>
+
+            <form onsubmit="handleLicenseActivation(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Usaha / Konter *</label>
+                    <input type="text" id="licStoreNameInput" required placeholder="Persis sesuai yang didaftarkan, misal: Berkah Cell" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Lisensi PRO *</label>
+                    <input type="text" id="licKeyInput" required placeholder="KPRO-XXXX-XXXX-XXXX" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-mono uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <div id="licErrorBox" class="hidden p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs leading-relaxed"></div>
+
+                <div class="space-y-2 pt-1">
+                    <button type="submit" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/20 transition-all flex items-center justify-center gap-2">
+                        <i data-lucide="check-circle" class="w-4 h-4"></i> Aktifkan Lisensi PRO Sekarang
+                    </button>
+                    <a href="https://wa.me/6287887451997?text=Halo%20Admin%2C%20saya%20ingin%20memesan%20Kode%20Lisensi%20PRO%20untuk%20aplikasi%20Kasir%20Teknisi%20HP." onclick="event.preventDefault(); contactDeveloperForLicense();" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl shadow-md transition-all flex items-center justify-center gap-1.5">
+                        <i data-lucide="message-circle" class="w-4 h-4"></i> Hubungi Developer via WA: 0878-8745-1997
+                    </a>
+                    <button type="button" onclick="closeLicenseModal()" class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-xs rounded-xl transition-all">
+                        Nanti Saja (Lanjut Mode Gratis / Trial)
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== LAYAR KUNCI & LOGIN WAJIB (LOCK SCREEN - KHUSUS PRO) ==================== -->
+    <div id="appLockScreen" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-[100] hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden border border-slate-200">
+            <div class="bg-slate-900 text-white p-6 text-center space-y-2">
+                <div class="w-14 h-14 bg-blue-600 rounded-2xl mx-auto flex items-center justify-center shadow-lg shadow-blue-600/30">
+                    <i data-lucide="shield-lock" class="w-7 h-7 text-white"></i>
+                </div>
+                <h2 id="lockStoreTitle" class="text-xl font-bold tracking-tight">TechFix Cell & Repair</h2>
+                <p id="lockSubtitle" class="text-xs text-slate-400">Sekali Login • Amankan Kasir dengan Akun & Kode PIN</p>
+            </div>
+
+            <!-- MODE A: BUKA KUNCI CEPAT DENGAN PIN -->
+            <div id="pinUnlockView" class="hidden p-6 space-y-5">
+                <div class="text-center space-y-1">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        <span id="pinActiveUserEmail">Akun Terhubung</span>
+                    </span>
+                    <p class="text-xs text-slate-500 pt-2">Masukkan <strong>Kode PIN</strong> Anda untuk membuka layar kasir</p>
+                </div>
+
+                <form onsubmit="handlePinUnlock(event)" class="space-y-4">
+                    <div>
+                        <input type="password" id="pinUnlockInput" inputmode="numeric" pattern="[0-9]*" maxlength="6" required placeholder="••••••" class="w-full text-center tracking-[0.6em] text-2xl font-bold py-3.5 bg-slate-50 border-2 border-slate-300 rounded-2xl focus:outline-none focus:border-blue-600 focus:bg-white transition-all">
+                    </div>
+
+                    <div id="pinErrorBox" class="hidden p-2.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs text-center font-medium"></div>
+
+                    <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-xl shadow-lg shadow-blue-600/20 transition-all">
+                        Buka Kunci Kasir
+                    </button>
+                </form>
+
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                    <button type="button" onclick="switchLockToEmailLogin()" class="text-slate-500 hover:text-blue-600 font-medium">Lupa PIN / Ganti Akun</button>
+                    <button type="button" onclick="handleLogout()" class="text-rose-600 hover:underline font-medium">Keluar Akun</button>
+                </div>
+            </div>
+
+            <!-- MODE B: LOGIN / DAFTAR AKUN EMAIL & PASSWORD (Sekali Login) -->
+            <form id="lockLoginForm" onsubmit="handleLockLoginSubmit(event)" class="p-6 space-y-4">
+                <div class="flex bg-slate-100 p-1 rounded-xl text-xs font-semibold">
+                    <button type="button" id="lockTabLogin" onclick="setLockAuthMode('login')" class="flex-1 py-2 rounded-lg bg-white text-blue-600 shadow-sm transition-all">Masuk (Login)</button>
+                    <button type="button" id="lockTabRegister" onclick="setLockAuthMode('register')" class="flex-1 py-2 rounded-lg text-slate-500 hover:text-slate-800 transition-all">Daftar Akun Baru</button>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Email Akun Konter *</label>
+                    <input type="email" id="lockEmail" required placeholder="admin@konter.com" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Password * (Min. 6 karakter)</label>
+                    <input type="password" id="lockPassword" required minlength="6" placeholder="••••••••" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Buat / Masukkan Kode PIN Kunci (4-6 Angka) *</label>
+                    <input type="password" id="lockSetupPin" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" required placeholder="Contoh: 1234" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-mono tracking-widest focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <p class="text-[11px] text-slate-400 mt-1">Kode PIN ini dipakai untuk membuka kunci cepat saat aplikasi dibuka kembali.</p>
+                </div>
+
+                <div id="lockErrorBox" class="hidden p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs leading-relaxed"></div>
+
+                <button type="submit" id="btnLockSubmit" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-xl shadow-lg shadow-blue-600/20 transition-all">
+                    Masuk & Buka Kasir
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Container Utama -->
+    <div id="mainAppContainer" class="min-h-screen flex flex-col md:flex-row">
+        
+        <!-- Sidebar Navigasi (Desktop & Mobile tersusun di bawah ikon konter) -->
+        <aside class="bg-slate-900 text-white w-full md:w-64 flex-shrink-0 flex flex-col justify-between z-20 shadow-xl">
+            <div class="flex flex-col">
+                <div class="p-4 md:p-6 flex items-center justify-between md:justify-start gap-3 border-b border-slate-800">
+                    <div class="bg-blue-600 p-2 rounded-xl shadow-lg shadow-blue-600/30 flex-shrink-0">
+                        <i data-lucide="smartphone" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <h1 id="brandTitleDisplay" class="font-bold text-lg tracking-tight truncate">TechFix Cell & Repair</h1>
+                            <span id="sidebarPlanBadge" class="px-1.5 py-0.5 text-[9px] font-extrabold uppercase rounded bg-amber-500 text-slate-950 flex-shrink-0">GRATIS</span>
+                        </div>
+                        <p id="brandSubtitleDisplay" class="text-xs text-slate-400 truncate">Kasir & Servis HP</p>
+                    </div>
+                </div>
+
+                <!-- Menu Navigasi di Bawah Ikon Konter -->
+                <nav class="grid grid-cols-2 sm:grid-cols-4 md:flex md:flex-col p-2.5 md:p-4 gap-1.5 md:gap-2">
+                    <button onclick="switchTab('kasir')" id="nav-kasir" class="nav-btn active flex items-center justify-center md:justify-start gap-2 md:gap-3 px-3 md:px-4 py-2.5 md:py-3 rounded-xl text-xs md:text-sm font-medium transition-all bg-blue-600 text-white shadow-md">
+                        <i data-lucide="shopping-cart" class="w-4 h-4 md:w-5 md:h-5 flex-shrink-0"></i>
+                        <span class="truncate">Kasir / POS</span>
+                    </button>
+                    <button onclick="switchTab('servis')" id="nav-servis" class="nav-btn flex items-center justify-center md:justify-start gap-2 md:gap-3 px-3 md:px-4 py-2.5 md:py-3 rounded-xl text-xs md:text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800 transition-all">
+                        <i data-lucide="wrench" class="w-4 h-4 md:w-5 md:h-5 flex-shrink-0"></i>
+                        <span class="truncate">Antrean Servis</span>
+                        <span id="badge-servis" class="md:ml-auto bg-amber-500 text-slate-900 text-[10px] md:text-xs font-bold px-1.5 md:px-2 py-0.5 rounded-full">0</span>
+                    </button>
+                    <button onclick="switchTab('produk')" id="nav-produk" class="nav-btn flex items-center justify-center md:justify-start gap-2 md:gap-3 px-3 md:px-4 py-2.5 md:py-3 rounded-xl text-xs md:text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800 transition-all">
+                        <i data-lucide="package" class="w-4 h-4 md:w-5 md:h-5 flex-shrink-0"></i>
+                        <span class="truncate">Sparepart & Jasa</span>
+                    </button>
+                    <button onclick="switchTab('riwayat')" id="nav-riwayat" class="nav-btn flex items-center justify-center md:justify-start gap-2 md:gap-3 px-3 md:px-4 py-2.5 md:py-3 rounded-xl text-xs md:text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800 transition-all">
+                        <i data-lucide="history" class="w-4 h-4 md:w-5 md:h-5 flex-shrink-0"></i>
+                        <span class="truncate">Riwayat & Laporan</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Info Toko & Status Supabase di Bawah Sidebar -->
+            <div class="hidden md:block p-4 border-t border-slate-800 text-xs text-slate-400">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="font-semibold text-slate-300" id="storeNameDisplay">TechFix Cell & Repair</span>
+                    <button onclick="openSettingsModal()" class="text-blue-400 hover:text-blue-300" title="Pengaturan Toko & Lisensi">
+                        <i data-lucide="settings" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <p id="storeAddressDisplay" class="truncate mb-2">Jl. Raya Teknologi No. 45</p>
+
+                <!-- Tombol Upgrade PRO di Sidebar (Jika masih Gratis) -->
+                <button id="btnSidebarUpgrade" onclick="openLicenseModal()" class="w-full mb-2 py-2 px-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-md transition-all">
+                    <i data-lucide="crown" class="w-3.5 h-3.5"></i> Upgrade ke PRO
+                </button>
+
+                <div id="cloudStatusBadge" onclick="openSettingsModal()" class="cursor-pointer flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-[11px] font-medium hover:bg-slate-700 transition-all mb-2">
+                    <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <span id="cloudStatusText">Mode Lokal (Offline)</span>
+                </div>
+                <div id="authUserBox" class="pt-2 border-t border-slate-800/80 flex items-center justify-between">
+                    <span id="authUserEmail" class="text-[11px] text-slate-400 truncate max-w-[140px]">Mode Trial</span>
+                    <button id="btnAuthSidebar" onclick="openAuthModal()" class="text-[11px] font-semibold text-blue-400 hover:text-blue-300">Akun</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Konten Utama -->
+        <main class="flex-1 flex flex-col h-screen overflow-hidden">
+            
+            <!-- Top Header -->
+            <header class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between flex-shrink-0">
+                <div>
+                    <h2 id="pageTitle" class="text-xl font-bold text-slate-800">Kasir & Transaksi</h2>
+                    <p id="currentDate" class="text-xs text-slate-500"></p>
+                </div>
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button id="btnHeaderUpgrade" onclick="openLicenseModal()" class="px-3 py-2 text-xs font-bold text-amber-950 bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 rounded-xl shadow-sm transition-all flex items-center gap-1.5">
+                        <i data-lucide="crown" class="w-4 h-4"></i>
+                        <span>Upgrade PRO</span>
+                    </button>
+                    <button onclick="lockAppNow()" title="Kunci Layar Kasir dengan PIN (Fitur PRO)" class="px-3 py-2 text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl hover:bg-amber-100 transition-all flex items-center gap-1.5">
+                        <i data-lucide="lock" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Kunci Layar</span>
+                    </button>
+                    <button onclick="triggerInstallApp()" id="btnInstallAppHeader" title="Download / Install Aplikasi ke Perangkat" class="px-3 py-2 text-xs font-semibold text-purple-700 bg-purple-50 border border-purple-200 rounded-xl hover:bg-purple-100 transition-all flex items-center gap-1.5">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Install App</span>
+                    </button>
+                    <button onclick="openAuthModal()" id="btnHeaderAuth" class="px-3 py-2 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-xl hover:bg-blue-100 transition-all flex items-center gap-1.5">
+                        <i data-lucide="user-check" class="w-4 h-4"></i>
+                        <span id="headerAuthText">Akun</span>
+                    </button>
+                    <button onclick="syncFromSupabase()" id="btnSyncNow" title="Sinkronkan Data Cloud" class="hidden p-2.5 text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl hover:bg-emerald-100 transition-all">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="openNewServiceModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2 shadow-sm transition-all">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Terima Servis Baru</span>
+                        <span class="sm:hidden">Servis</span>
+                    </button>
+                    <button onclick="openSettingsModal()" class="md:hidden p-2.5 text-slate-600 bg-slate-100 rounded-xl hover:bg-slate-200">
+                        <i data-lucide="settings" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Banner Info Mode Gratis / Trial -->
+            <div id="freeTrialBanner" class="bg-indigo-50 border-b border-indigo-200 px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-indigo-900">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-indigo-600 flex-shrink-0"></i>
+                    <span>Anda sedang menggunakan <strong>Mode Gratis (Trial)</strong>: Maks. 5 item katalog & 3 antrean servis. Aktivasi <strong>Lisensi PRO</strong> untuk membuka WhatsApp Otomatis, Kunci PIN, & Cloud Sync.</span>
+                </div>
+                <button onclick="openLicenseModal()" class="px-3 py-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg whitespace-nowrap">
+                    Masukkan Kode Lisensi
+                </button>
+            </div>
+
+            <!-- Banner Peringatan Izin Supabase (Muncul hanya jika error 42501) -->
+            <div id="supabasePermBanner" class="hidden bg-amber-50 border-b border-amber-200 px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 flex-shrink-0"></i>
+                    <span><strong>Izin Tabel Supabase Belum Aktif:</strong> Jalankan perintah <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono">GRANT ALL ON ALL TABLES IN SCHEMA public TO anon;</code> di SQL Editor Supabase Anda.</span>
+                </div>
+                <button onclick="openSettingsModal(); toggleSqlGuide();" class="px-3 py-1 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-lg whitespace-nowrap">
+                    Buka Kode SQL
+                </button>
+            </div>
+
+            <!-- Area Konten Dinamis -->
+            <div class="flex-1 overflow-y-auto p-4 md:p-6">
+
+                <!-- TAB 1: KASIR / POS -->
+                <div id="tab-kasir" class="tab-content grid grid-cols-1 lg:grid-cols-3 gap-6 h-full">
+                    <div class="lg:col-span-2 flex flex-col gap-4">
+                        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row gap-3">
+                            <div class="relative flex-1">
+                                <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3.5 top-2.5"></i>
+                                <input type="text" id="posSearch" onkeyup="renderPosCatalog()" placeholder="Cari sparepart, jasa servis, atau nama pelanggan..." class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div class="flex gap-2 overflow-x-auto pb-1 sm:pb-0">
+                                <button onclick="filterPosCategory('all', this)" class="pos-cat-btn active px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white whitespace-nowrap">Semua</button>
+                                <button onclick="filterPosCategory('servis_siap', this)" class="pos-cat-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">Servis Siap Ambil</button>
+                                <button onclick="filterPosCategory('Jasa', this)" class="pos-cat-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">Jasa Servis</button>
+                                <button onclick="filterPosCategory('Sparepart', this)" class="pos-cat-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">Sparepart</button>
+                                <button onclick="filterPosCategory('Aksesoris', this)" class="pos-cat-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">Aksesoris</button>
+                            </div>
+                        </div>
+
+                        <div class="bg-blue-50/70 border border-blue-100 p-3 rounded-2xl flex flex-wrap sm:flex-nowrap items-center gap-2">
+                            <span class="text-xs font-semibold text-blue-800 whitespace-nowrap px-2">Item Custom:</span>
+                            <input type="text" id="customItemName" placeholder="Nama Jasa / Part..." class="flex-1 px-3 py-1.5 bg-white border border-blue-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <input type="number" id="customItemPrice" placeholder="Harga (Rp)" class="w-32 px-3 py-1.5 bg-white border border-blue-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <button onclick="addCustomItemToCart()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-xl text-xs font-semibold transition-all whitespace-nowrap">
+                                + Tambah
+                            </button>
+                        </div>
+
+                        <div id="posCatalogGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 overflow-y-auto pr-1 pb-4">
+                        </div>
+                    </div>
+
+                    <!-- Kolom Kanan: Keranjang & Checkout -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 flex flex-col h-full max-h-[calc(100vh-130px)]">
+                        <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="receipt" class="w-5 h-5 text-blue-600"></i>
+                                <h3 class="font-bold text-slate-800">Keranjang Nota</h3>
+                            </div>
+                            <button onclick="clearCart()" class="text-xs text-rose-500 hover:text-rose-700 font-medium">Kosongkan</button>
+                        </div>
+
+                        <div class="p-3 bg-slate-50 border-b border-slate-100 space-y-2">
+                            <input type="text" id="cartCustomerName" placeholder="Nama Pelanggan (Opsional / Umum)" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <div class="relative">
+                                <i data-lucide="phone" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5"></i>
+                                <input type="tel" id="cartCustomerPhone" placeholder="No. WhatsApp Pelanggan (untuk kirim nota)" class="w-full pl-8 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                        </div>
+
+                        <div id="cartItemsList" class="flex-1 overflow-y-auto p-4 space-y-3">
+                        </div>
+
+                        <div class="p-4 bg-slate-50 border-t border-slate-200 rounded-b-2xl space-y-3">
+                            <div class="space-y-1.5 text-sm">
+                                <div class="flex justify-between text-slate-500">
+                                    <span>Subtotal</span>
+                                    <span id="cartSubtotal">Rp 0</span>
+                                </div>
+                                <div class="flex items-center justify-between text-slate-500">
+                                    <span>Diskon (Rp)</span>
+                                    <input type="number" id="cartDiscount" value="0" min="0" onchange="updateCartTotals()" onkeyup="updateCartTotals()" class="w-28 text-right px-2 py-1 bg-white border border-slate-200 rounded-lg text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                </div>
+                                <div class="flex justify-between text-base font-bold text-slate-800 pt-2 border-t border-slate-200">
+                                    <span>Total Tagihan</span>
+                                    <span id="cartTotal" class="text-blue-600">Rp 0</span>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2 pt-1">
+                                <div>
+                                    <label class="block text-[11px] font-medium text-slate-500 mb-1">Metode Bayar</label>
+                                    <select id="paymentMethod" class="w-full px-2.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                        <option value="Tunai">Tunai / Cash</option>
+                                        <option value="Transfer">Transfer Bank</option>
+                                        <option value="QRIS">QRIS / E-Wallet</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-medium text-slate-500 mb-1">Uang Diterima</label>
+                                    <input type="number" id="amountPaid" onkeyup="calculateChange()" placeholder="0" class="w-full px-2.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <div id="settingsLicenseBox" class="bg-amber-50 p-3.5 rounded-xl border border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div>
+                            <span id="settingsLicenseStatusTitle" class="font-bold text-amber-900 block">Paket: Mode Gratis (Trial)</span>
+                            <span id="settingsLicenseInfo" class="font-mono text-[11px] text-amber-700">Maks. 5 item katalog & 3 antrean servis</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="contactDeveloperForLicense()" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-xs whitespace-nowrap flex items-center gap-1">
+                                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WA Developer
+                            </button>
+                            <button type="button" id="btnSettingsActivatePro" onclick="closeModal('settingsModal'); openLicenseModal();" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg text-xs whitespace-nowrap">
+                                Aktivasi PRO
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: ANTREAN SERVIS HP -->
+                <div id="tab-servis" class="tab-content hidden space-y-6">
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                            <p class="text-xs text-slate-500 font-medium">Menunggu / Cek</p>
+                            <h4 id="stat-pending" class="text-2xl font-bold text-amber-600 mt-1">0</h4>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                            <p class="text-xs text-slate-500 font-medium">Sedang Dikerjakan</p>
+                            <h4 id="stat-progress" class="text-2xl font-bold text-blue-600 mt-1">0</h4>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                            <p class="text-xs text-slate-500 font-medium">Selesai (Siap Ambil)</p>
+                            <h4 id="stat-done" class="text-2xl font-bold text-emerald-600 mt-1">0</h4>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                            <p class="text-xs text-slate-500 font-medium">Sudah Diambil</p>
+                            <h4 id="stat-picked" class="text-2xl font-bold text-slate-600 mt-1">0</h4>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row justify-between gap-3">
+                        <div class="relative flex-1">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+                            <input type="text" id="serviceSearch" onkeyup="renderServiceList()" placeholder="Cari No. Nota, Nama Pelanggan, atau Tipe HP..." class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <select id="serviceStatusFilter" onchange="renderServiceList()" class="px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="all">Semua Status</option>
+                            <option value="Menunggu">Menunggu Pengecekan</option>
+                            <option value="Dikerjakan">Sedang Dikerjakan</option>
+                            <option value="Selesai">Selesai (Siap Ambil)</option>
+                            <option value="Diambil">Sudah Diambil / Lunas</option>
+                        </select>
+                    </div>
+
+                    <div id="serviceListGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                    </div>
+                </div>
+
+                <!-- TAB 3: KATALOG SPAREPART & JASA -->
+                <div id="tab-produk" class="tab-content hidden space-y-6">
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row justify-between items-center gap-4">
+                        <div>
+                            <h3 class="font-bold text-slate-800">Daftar Harga Sparepart, Jasa & Aksesoris</h3>
+                            <p class="text-xs text-slate-500">Kelola stok dan tarif standar servis untuk mempercepat transaksi kasir.</p>
+                        </div>
+                        <button onclick="openProductModal()" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl text-sm font-medium flex items-center justify-center gap-2 transition-all">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Tambah Item Baru</span>
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase">
+                                        <th class="py-3.5 px-4">Nama Item / Jasa</th>
+                                        <th class="py-3.5 px-4">Kategori</th>
+                                        <th class="py-3.5 px-4">Harga Jual</th>
+                                        <th class="py-3.5 px-4">Stok</th>
+                                        <th class="py-3.5 px-4 text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="productTableBody" class="divide-y divide-slate-100 text-sm">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 4: RIWAYAT TRANSAKSI & LAPORAN -->
+                <div id="tab-riwayat" class="tab-content hidden space-y-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="bg-gradient-to-br from-blue-600 to-blue-700 text-white p-5 rounded-2xl shadow-md">
+                            <p class="text-xs text-blue-100 font-medium">Pendapatan Hari Ini</p>
+                            <h3 id="rev-today" class="text-2xl font-bold mt-1">Rp 0</h3>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                            <p class="text-xs text-slate-500 font-medium">Total Semua Pendapatan</p>
+                            <h3 id="rev-total" class="text-2xl font-bold text-slate-800 mt-1">Rp 0</h3>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                            <p class="text-xs text-slate-500 font-medium">Total Transaksi Selesai</p>
+                            <h3 id="rev-count" class="text-2xl font-bold text-emerald-600 mt-1">0 Nota</h3>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-4 border-b border-slate-100 flex justify-between items-center">
+                            <h3 class="font-bold text-slate-800">Riwayat Transaksi Kasir</h3>
+                            <button onclick="exportDataCSV()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5">
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i> Export CSV <span class="px-1.5 py-0.2 bg-amber-400 text-slate-950 rounded text-[9px] font-bold">PRO</span>
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase">
+                                        <th class="py-3.5 px-4">No. Struk</th>
+                                        <th class="py-3.5 px-4">Waktu</th>
+                                        <th class="py-3.5 px-4">Pelanggan</th>
+                                        <th class="py-3.5 px-4">Item</th>
+                                        <th class="py-3.5 px-4">Total</th>
+                                        <th class="py-3.5 px-4 text-right">Nota</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="historyTableBody" class="divide-y divide-slate-100 text-sm">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- Modal 1: Terima Servis Baru / Edit Servis -->
+    <div id="serviceModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 bg-slate-900 text-white flex justify-between items-center">
+                <h3 id="serviceModalTitle" class="font-bold text-base">Form Penerimaan Servis HP</h3>
+                <button onclick="closeModal('serviceModal')" class="text-slate-400 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="serviceForm" onsubmit="saveService(event)" class="p-6 space-y-4 max-h-[85vh] overflow-y-auto">
+                <input type="hidden" id="srvId">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Pelanggan *</label>
+                        <input type="text" id="srvCustomer" required placeholder="Contoh: Budi Santoso" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">No. WhatsApp *</label>
+                        <input type="tel" id="srvPhone" required placeholder="0812xxxxxxxx" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tipe / Merk HP *</label>
+                        <input type="text" id="srvDevice" required placeholder="Contoh: Samsung A52 / iPhone 11" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Sandi / Pola / Kelengkapan</label>
+                        <input type="text" id="srvPasscode" placeholder="Contoh: Pola L / Tanpa SIM" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Keluhan / Kerusakan *</label>
+                    <textarea id="srvIssue" required rows="2" placeholder="Contoh: Ganti LCD baru + pasang tempered glass" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Estimasi Biaya (Rp) *</label>
+                        <input type="number" id="srvCost" required min="0" placeholder="250000" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Status Pengerjaan</label>
+                        <select id="srvStatus" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="Menunggu">Menunggu</option>
+                            <option value="Dikerjakan">Dikerjakan</option>
+                            <option value="Selesai">Selesai</option>
+                            <option value="Diambil">Diambil</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Masa Garansi</label>
+                        <select id="srvWarranty" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="Tanpa Garansi">Tanpa Garansi</option>
+                            <option value="7 Hari">7 Hari</option>
+                            <option value="14 Hari">14 Hari</option>
+                            <option value="30 Hari (1 Bulan)">30 Hari (1 Bulan)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="pt-3 flex flex-wrap justify-end gap-2 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('serviceModal')" class="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl">Batal</button>
+                    <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-md">Simpan Saja</button>
+                    <button type="button" onclick="saveServiceAndSendWa()" class="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-md flex items-center gap-1.5">
+                        <i data-lucide="message-circle" class="w-4 h-4"></i> Simpan & Kirim WA
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 2: Kirim Pesan WhatsApp ke Pelanggan -->
+    <div id="waModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 bg-emerald-600 text-white flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="message-circle" class="w-5 h-5"></i>
+                    <h3 class="font-bold text-base">Kirim Informasi WhatsApp</h3>
+                </div>
+                <button onclick="closeModal('waModal')" class="text-emerald-100 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs space-y-1">
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Pelanggan:</span>
+                        <span id="waTargetName" class="font-bold text-slate-800">-</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">No. WhatsApp:</span>
+                        <span id="waTargetPhone" class="font-mono font-semibold text-emerald-700">-</span>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pilih Template Pesan Cepat</label>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button type="button" onclick="applyWaTemplate('terima')" class="text-left px-3 py-2 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 border border-slate-200 rounded-xl text-xs font-medium transition-all">
+                            📋 Tanda Terima Servis
+                        </button>
+                        <button type="button" onclick="applyWaTemplate('konfirmasi')" class="text-left px-3 py-2 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 border border-slate-200 rounded-xl text-xs font-medium transition-all">
+                            ⚠️ Konfirmasi Biaya/Part
+                        </button>
+                        <button type="button" onclick="applyWaTemplate('selesai')" class="text-left px-3 py-2 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 border border-slate-200 rounded-xl text-xs font-medium transition-all">
+                            ✅ Unit Selesai Servis
+                        </button>
+                        <button type="button" onclick="applyWaTemplate('kendala')" class="text-left px-3 py-2 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 border border-slate-200 rounded-xl text-xs font-medium transition-all">
+                            ❌ Batal / Tidak Bisa
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Isi Pesan (Dapat diedit langsung)</label>
+                    <textarea id="waMessageText" rows="7" class="w-full p-3 border border-slate-300 rounded-xl text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                </div>
+
+                <div class="pt-2 flex justify-end gap-2 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('waModal')" class="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl">Batal</button>
+                    <button type="button" onclick="executeSendWa()" class="px-5 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-md flex items-center gap-1.5">
+                        <i data-lucide="send" class="w-4 h-4"></i> Buka WhatsApp & Kirim
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 3: Tambah/Edit Produk & Jasa -->
+    <div id="productModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 bg-slate-900 text-white flex justify-between items-center">
+                <h3 id="productModalTitle" class="font-bold text-base">Tambah Item Katalog</h3>
+                <button onclick="closeModal('productModal')" class="text-slate-400 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="productForm" onsubmit="saveProduct(event)" class="p-6 space-y-4">
+                <input type="hidden" id="prodId">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Sparepart / Jasa *</label>
+                    <input type="text" id="prodName" required placeholder="Contoh: LCD iPhone 11 OLED / Jasa Install Ulang" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori</label>
+                        <select id="prodCategory" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="Sparepart">Sparepart</option>
+                            <option value="Jasa">Jasa Servis</option>
+                            <option value="Aksesoris">Aksesoris</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Stok (Isi 999 untuk Jasa)</label>
+                        <input type="number" id="prodStock" required min="0" value="10" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Harga Jual (Rp) *</label>
+                    <input type="number" id="prodPrice" required min="0" placeholder="150000" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('productModal')" class="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl">Batal</button>
+                    <button type="submit" class="px-5 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl">Simpan Item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 4: Struk / Nota Digital -->
+    <div id="receiptModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="px-5 py-3 bg-slate-800 text-white flex justify-between items-center no-print">
+                <span class="font-semibold text-sm">Nota Transaksi</span>
+                <button onclick="closeModal('receiptModal')" class="text-slate-400 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            
+            <div id="receiptContent" class="p-6 overflow-y-auto text-slate-800 font-mono text-xs leading-relaxed bg-white">
+            </div>
+
+            <div class="p-4 bg-slate-50 border-t border-slate-200 grid grid-cols-2 gap-2 no-print">
+                <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5">
+                    <i data-lucide="printer" class="w-4 h-4"></i> Cetak Struk
+                </button>
+                <button id="btnShareWa" class="bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5">
+                    <i data-lucide="message-circle" class="w-4 h-4"></i> Kirim WA
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 5: Pengaturan Toko, Lisensi & Integrasi Supabase -->
+    <div id="settingsModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="px-6 py-4 bg-slate-900 text-white flex justify-between items-center flex-shrink-0">
+                <h3 class="font-bold text-base">Pengaturan Toko, Lisensi & Cloud</h3>
+                <button onclick="closeModal('settingsModal')" class="text-slate-400 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="saveSettings(event)" class="p-6 space-y-5 overflow-y-auto">
+                <div class="space-y-3">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-blue-600 border-b border-slate-100 pb-1">1. Profil Konter & Status Lisensi</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Toko / Konter</label>
+                            <input type="text" id="setStoreName" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">No. Telepon / WA Konter</label>
+                            <input type="text" id="setStorePhone" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                        </div>
+                    </div>
+
+                    <div id="settingsLicenseBox" class="bg-amber-50 p-3.5 rounded-xl border border-amber-200 flex items-center justify-between gap-2 text-xs">
+                        <div>
+                            <span id="settingsLicenseStatusTitle" class="font-bold text-amber-900 block">Paket: Mode Gratis (Trial)</span>
+                            <span id="settingsLicenseInfo" class="font-mono text-[11px] text-amber-700">Maks. 5 item katalog & 3 antrean servis</span>
+                        </div>
+                        <button type="button" id="btnSettingsActivatePro" onclick="closeModal('settingsModal'); openLicenseModal();" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg text-xs whitespace-nowrap">
+                            Aktivasi PRO
+                        </button>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Alamat Lengkap</label>
+                        <input type="text" id="setStoreAddress" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Kaki Struk (Syarat Garansi)</label>
+                        <textarea id="setStoreFooter" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"></textarea>
+                    </div>
+                    <div class="bg-amber-50/70 p-3 rounded-xl border border-amber-200">
+                        <label class="block text-xs font-semibold text-amber-900 mb-1 flex items-center gap-1.5">
+                            <i data-lucide="key-round" class="w-3.5 h-3.5"></i> Kode PIN Kunci Layar (4-6 Angka - Fitur PRO)
+                        </label>
+                        <input type="text" id="setSecurityPin" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" placeholder="Contoh: 1234" class="w-full px-3 py-2 bg-white border border-amber-300 rounded-xl text-sm font-mono tracking-widest">
+                        <p class="text-[11px] text-amber-700 mt-1">Digunakan untuk membuka kunci aplikasi saat tombol "Kunci Layar" ditekan atau aplikasi dibuka ulang.</p>
+                    </div>
+                </div>
+
+                <!-- Bagian 2: Koneksi Supabase -->
+                <div class="space-y-3 bg-emerald-50/60 p-4 rounded-2xl border border-emerald-200">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
+                            <i data-lucide="database" class="w-4 h-4"></i> 2. Koneksi Cloud Supabase (Fitur PRO)
+                        </h4>
+                        <button type="button" onclick="toggleSqlGuide()" class="text-xs font-semibold text-emerald-700 hover:underline">
+                            Lihat Kode SQL Tabel
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-slate-600">Sinkronisasi data otomatis ke cloud agar aman saat ganti perangkat.</p>
+                    
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Supabase Project URL</label>
+                        <input type="url" id="setSupabaseUrl" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Supabase Anon / Publishable Key</label>
+                        <input type="text" id="setSupabaseKey" placeholder="sb_publishable_..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-mono">
+                    </div>
+
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        <button type="button" onclick="testAndSyncSupabase()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5">
+                            <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i> Tes & Sinkronkan Cloud
+                        </button>
+                        <button type="button" onclick="pushLocalToSupabase()" class="px-3 py-1.5 bg-white hover:bg-slate-50 text-emerald-700 border border-emerald-300 rounded-xl text-xs font-semibold">
+                            Upload Data Lokal ke Supabase
+                        </button>
+                        <button type="button" onclick="triggerInstallApp()" class="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5">
+                            <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> Download / Install Aplikasi
+                        </button>
+                    </div>
+
+                    <div id="sqlGuideBox" class="hidden mt-3 pt-3 border-t border-emerald-200 space-y-2">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[11px] font-bold text-slate-700">Jalankan query ini di SQL Editor Supabase:</span>
+                            <button type="button" onclick="copySqlScript()" class="text-[11px] bg-slate-800 text-white px-2.5 py-1 rounded-lg hover:bg-slate-700">Salin SQL</button>
+                        </div>
+                        <textarea id="supabaseSqlCode" readonly rows="7" class="w-full p-2.5 bg-slate-900 text-emerald-300 font-mono text-[10px] rounded-xl focus:outline-none">CREATE TABLE IF NOT EXISTS products (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  category TEXT NOT NULL,
+  price NUMERIC NOT NULL,
+  stock INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS services (
+  id TEXT PRIMARY KEY,
+  date TEXT,
+  customer TEXT NOT NULL,
+  phone TEXT,
+  device TEXT NOT NULL,
+  passcode TEXT,
+  issue TEXT,
+  cost NUMERIC NOT NULL,
+  status TEXT NOT NULL,
+  warranty TEXT
+);
+
+CREATE TABLE IF NOT EXISTS transactions (
+  id TEXT PRIMARY KEY,
+  timestamp TEXT,
+  date_only TEXT,
+  customer TEXT,
+  phone TEXT,
+  items JSONB,
+  subtotal NUMERIC,
+  discount NUMERIC,
+  total NUMERIC,
+  paid NUMERIC,
+  change NUMERIC,
+  method TEXT
+);
+
+CREATE TABLE IF NOT EXISTS store_settings (
+  id INTEGER PRIMARY KEY,
+  name TEXT,
+  address TEXT,
+  phone TEXT,
+  footer TEXT
+);
+
+ALTER TABLE products DISABLE ROW LEVEL SECURITY;
+ALTER TABLE services DISABLE ROW LEVEL SECURITY;
+ALTER TABLE transactions DISABLE ROW LEVEL SECURITY;
+ALTER TABLE store_settings DISABLE ROW LEVEL SECURITY;
+
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated;</textarea>
+                    </div>
+                </div>
+
+                <div class="pt-3 flex justify-between items-center border-t border-slate-100">
+                    <div class="flex items-center gap-3">
+                        <button type="button" onclick="clearAllDemoData()" class="text-xs text-amber-700 font-semibold hover:underline">Kosongkan Semua Data</button>
+                        <button type="button" onclick="resetDemoData()" class="text-xs text-rose-600 hover:underline">Reset Demo</button>
+                    </div>
+                    <button type="submit" class="px-5 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-md">Simpan Pengaturan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Panduan Install PWA -->
+    <div id="installGuideModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 bg-purple-700 text-white flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="smartphone" class="w-5 h-5"></i>
+                    <h3 class="font-bold text-base">Install Aplikasi ke HP / PC</h3>
+                </div>
+                <button onclick="closeModal('installGuideModal')" class="text-purple-200 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4 text-xs text-slate-600 leading-relaxed">
+                <p class="font-semibold text-slate-800 text-sm">Pasang aplikasi ini seperti aplikasi native (tanpa bar browser):</p>
+                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
+                    <p><strong>📱 Android (Chrome):</strong> Ketuk ikon <strong>titik tiga (⋮)</strong> di pojok kanan atas browser, lalu pilih <strong>"Tambahkan ke Layar utama"</strong> atau <strong>"Install aplikasi"</strong>.</p>
+                    <p><strong>🍎 iPhone / iPad (Safari):</strong> Ketuk ikon <strong>Bagikan (Share / kotak panah atas)</strong> di bawah layar, lalu pilih <strong>"Tambah ke Layar Utama"</strong>.</p>
+                    <p><strong>💻 Laptop / PC (Chrome/Edge):</strong> Klik ikon <strong>Install (komputer/tanda +)</strong> di ujung kanan kolom alamat URL browser.</p>
+                </div>
+                <button type="button" onclick="closeModal('installGuideModal')" class="w-full py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-xl">Mengerti</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 6: Login & Daftar Akun -->
+    <div id="authModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 bg-slate-900 text-white flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="shield-check" class="w-5 h-5 text-blue-400"></i>
+                    <h3 id="authModalTitle" class="font-bold text-base">Login Akun Konter</h3>
+                </div>
+                <button onclick="closeModal('authModal')" class="text-slate-400 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div id="authLoggedInView" class="hidden p-6 space-y-4">
+                <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-xl text-center space-y-1">
+                    <p class="text-xs text-emerald-700 font-medium">Sedang Login Sebagai:</p>
+                    <p id="loggedInEmailDisplay" class="text-sm font-bold text-slate-800 break-all">-</p>
+                </div>
+                <p class="text-xs text-slate-500 text-center">Semua transaksi dan data servis tersinkronisasi dengan akun cloud Anda.</p>
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="closeModal('authModal')" class="flex-1 py-2.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl">Tutup</button>
+                    <button type="button" onclick="handleLogout()" class="flex-1 py-2.5 text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white rounded-xl">Keluar / Logout</button>
+                </div>
+            </div>
+
+            <form id="authForm" onsubmit="handleAuthSubmit(event)" class="p-6 space-y-4">
+                <div class="flex bg-slate-100 p-1 rounded-xl text-xs font-semibold">
+                    <button type="button" id="tabLoginMode" onclick="setAuthMode('login')" class="flex-1 py-2 rounded-lg bg-white text-blue-600 shadow-sm transition-all">Masuk (Login)</button>
+                    <button type="button" id="tabRegisterMode" onclick="setAuthMode('register')" class="flex-1 py-2 rounded-lg text-slate-500 hover:text-slate-800 transition-all">Daftar Baru</button>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Email *</label>
+                    <input type="email" id="authEmail" required placeholder="nama@email.com" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Password * (Min. 6 karakter)</label>
+                    <input type="password" id="authPassword" required minlength="6" placeholder="••••••••" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div id="authErrorBox" class="hidden p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs leading-relaxed"></div>
+
+                <button type="submit" id="btnAuthSubmit" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-xl shadow-md transition-all">
+                    Masuk Sekarang
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-sm font-medium flex items-center gap-2.5 transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+        <i data-lucide="info" class="w-4 h-4 text-blue-400"></i>
+        <span id="toastMessage">Notifikasi</span>
+    </div>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        // --- DATA DEFAULT & STATE ---
+        const defaultSettings = {
+            name: "TechFix Cell & Repair",
+            address: "Jl. Raya Teknologi No. 45, Blok A",
+            phone: "0812-3456-7890",
+            footer: "Garansi berlaku jika segel utuh & tidak terkena air/jatuh. Terima kasih!"
+        };
+
+        const defaultProducts = [
+            { id: 'P1', name: 'Jasa Ganti LCD / Touchscreen', category: 'Jasa', price: 100000, stock: 999 },
+            { id: 'P2', name: 'Jasa Flashing / Software / Pola', category: 'Jasa', price: 75000, stock: 999 },
+            { id: 'P3', name: 'LCD Samsung A51 / A52 OLED', category: 'Sparepart', price: 450000, stock: 5 },
+            { id: 'P4', name: 'Baterai Xiaomi Redmi Note 8 / 9', category: 'Sparepart', price: 135000, stock: 8 },
+            { id: 'P5', name: 'Tempered Glass Full Cover', category: 'Aksesoris', price: 25000, stock: 25 }
+        ];
+
+        const defaultServices = [
+            {
+                id: 'SRV-1001',
+                date: new Date().toLocaleDateString('id-ID'),
+                customer: 'Ahmad Fauzi',
+                phone: '081298765432',
+                device: 'iPhone 11 128GB',
+                passcode: '123456 (LCD retak)',
+                issue: 'Ganti LCD & Pasang Tempered Glass',
+                cost: 405000,
+                status: 'Selesai',
+                warranty: '30 Hari (1 Bulan)'
+            },
+            {
+                id: 'SRV-1002',
+                date: new Date().toLocaleDateString('id-ID'),
+                customer: 'Siti Aminah',
+                phone: '085712345678',
+                device: 'Redmi Note 10 Pro',
+                passcode: 'Pola huruf L',
+                issue: 'Mati total / tidak bisa dicas',
+                cost: 150000,
+                status: 'Dikerjakan',
+                warranty: '14 Hari'
+            }
+        ];
+
+        let settings = JSON.parse(localStorage.getItem('tf_settings')) || defaultSettings;
+        let products = JSON.parse(localStorage.getItem('tf_products')) || defaultProducts;
+        let services = JSON.parse(localStorage.getItem('tf_services')) || defaultServices;
+        let transactions = JSON.parse(localStorage.getItem('tf_transactions')) || [];
+
+        const defaultSbConfig = {
+            url: 'https://ebfpvuvydmxamvqrdmjy.supabase.co',
+            key: 'sb_publishable_wiareDIdF3LWmGLkCy0z3g_BQ-_3uhL'
+        };
+        let sbConfig = JSON.parse(localStorage.getItem('tf_supabase')) || defaultSbConfig;
+        if (!sbConfig.url) sbConfig.url = defaultSbConfig.url;
+        if (!sbConfig.key) sbConfig.key = defaultSbConfig.key;
+        let supabaseClient = null;
+        let currentUser = null;
+        let authMode = 'login';
+        let securityPin = localStorage.getItem('tf_security_pin') || '';
+        let isAppUnlocked = sessionStorage.getItem('tf_unlocked') === 'true';
+
+        // --- KONFIGURASI VALIDASI LISENSI PRO (COCOK DENGAN GENERATOR SELLER) ---
+        const DEVELOPER_WA_NUMBER = "6287887451997";
+        const LICENSE_SECRET_SALT = "KASIRPRO_UMKM_2026_MASTER_SECRET";
+        const LICENSE_STORAGE_KEY = "tf_activated_license_v1";
+        let activeLicense = JSON.parse(localStorage.getItem(LICENSE_STORAGE_KEY)) || null;
+        
+        let cart = [];
+        let currentPosCategory = 'all';
+        let deferredInstallPrompt = null;
+
+        function contactDeveloperForLicense() {
+            const storeInputEl = document.getElementById('licStoreNameInput');
+            const typedStore = storeInputEl ? storeInputEl.value.trim() : '';
+            const targetStore = typedStore || (settings.name !== defaultSettings.name ? settings.name : '');
+            const msgLines = [
+                `Halo Admin/Developer, saya ingin memesan *Kode Lisensi PRO* untuk aplikasi *Kasir & Servis HP*.`,
+                ``,
+                targetStore ? `• *Nama Usaha / Konter:* ${targetStore}` : `• *Nama Usaha / Konter:* (Isi nama konter Anda di sini)`,
+                ``,
+                `Mohon info cara pembayaran dan aktivasi kodenya. Terima kasih!`
+            ];
+            window.open(`https://wa.me/${DEVELOPER_WA_NUMBER}?text=${encodeURIComponent(msgLines.join('\n'))}`, '_blank');
+        }
+
+        function computeLicenseHash(storeName) {
+            const normalized = storeName.trim().toUpperCase().replace(/\s+/g, '');
+            const rawString = normalized + "::" + LICENSE_SECRET_SALT;
+            let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+            for (let i = 0; i < rawString.length; i++) {
+                const ch = rawString.charCodeAt(i);
+                h1 = Math.imul(h1 ^ ch, 2654435761);
+                h2 = Math.imul(h2 ^ ch, 1597334677);
+            }
+            h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+            h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+            const part1 = (h1 >>> 0).toString(16).toUpperCase().padStart(8, '0').slice(0, 4);
+            const part2 = (h2 >>> 0).toString(16).toUpperCase().padStart(8, '0').slice(0, 4);
+            const check = ((h1 ^ h2) >>> 0).toString(36).toUpperCase().padStart(4, '0').slice(0, 4);
+            return `KPRO-${part1}-${part2}-${check}`;
+        }
+
+        function isProActive() {
+            if (!activeLicense || !activeLicense.store || !activeLicense.key) return false;
+            return computeLicenseHash(activeLicense.store) === activeLicense.key.trim().toUpperCase();
+        }
+
+        function requireProFeature(featureName) {
+            if (isProActive()) return true;
+            showToast(`Fitur "${featureName}" khusus Lisensi PRO. Silakan aktivasi!`);
+            openLicenseModal();
+            return false;
+        }
+
+        function openLicenseModal() {
+            const modal = document.getElementById('licenseActivationScreen');
+            document.getElementById('licErrorBox').classList.add('hidden');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeLicenseModal() {
+            const modal = document.getElementById('licenseActivationScreen');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleLicenseActivation(e) {
+            e.preventDefault();
+            const storeInput = document.getElementById('licStoreNameInput').value.trim();
+            const keyInput = document.getElementById('licKeyInput').value.trim().toUpperCase();
+            const errBox = document.getElementById('licErrorBox');
+
+            if (!storeInput || !keyInput) return;
+
+            const expectedKey = computeLicenseHash(storeInput);
+            if (keyInput !== expectedKey) {
+                errBox.innerText = 'Kode Lisensi tidak cocok dengan Nama Usaha tersebut! Periksa kembali penulisan huruf/spasi atau hubungi penjual.';
+                errBox.classList.remove('hidden');
+                return;
+            }
+
+            errBox.classList.add('hidden');
+            activeLicense = { store: storeInput, key: keyInput, activatedAt: new Date().toISOString() };
+            localStorage.setItem(LICENSE_STORAGE_KEY, JSON.stringify(activeLicense));
+
+            settings.name = storeInput;
+            saveLocalOnly();
+            applySettingsUI();
+            initSupabaseClient();
+            updateLicenseUIState();
+            closeLicenseModal();
+
+            showToast('Selamat! Lisensi PRO aktif untuk ' + storeInput + '!');
+
+            // Jika belum login ke akun cloud, langsung arahkan ke layar Daftar Akun Baru & PIN
+            if (!currentUser) {
+                const lockScreen = document.getElementById('appLockScreen');
+                const mainApp = document.getElementById('mainAppContainer');
+                const pinView = document.getElementById('pinUnlockView');
+                const loginForm = document.getElementById('lockLoginForm');
+                const lockTitle = document.getElementById('lockStoreTitle');
+                const lockSubtitle = document.getElementById('lockSubtitle');
+
+                if (lockTitle) lockTitle.innerText = storeInput;
+                if (lockSubtitle) lockSubtitle.innerText = 'Langkah Terakhir • Daftar Akun Cloud & Kode PIN Konter';
+
+                lockScreen.classList.remove('hidden');
+                lockScreen.classList.add('flex');
+                mainApp.classList.add('hidden');
+                pinView.classList.add('hidden');
+                loginForm.classList.remove('hidden');
+                setLockAuthMode('register');
+                lucide.createIcons();
+            } else {
+                evaluateLockState();
+            }
+        }
+
+        function updateLicenseUIState() {
+            const isPro = isProActive();
+            const planBadge = document.getElementById('sidebarPlanBadge');
+            const btnSidebarUpg = document.getElementById('btnSidebarUpgrade');
+            const btnHeaderUpg = document.getElementById('btnHeaderUpgrade');
+            const freeBanner = document.getElementById('freeTrialBanner');
+
+            if (isPro) {
+                if (planBadge) {
+                    planBadge.innerText = 'PRO';
+                    planBadge.className = 'px-1.5 py-0.5 text-[9px] font-extrabold uppercase rounded bg-indigo-500 text-white flex-shrink-0';
+                }
+                if (btnSidebarUpg) btnSidebarUpg.classList.add('hidden');
+                if (btnHeaderUpg) btnHeaderUpg.classList.add('hidden');
+                if (freeBanner) freeBanner.classList.add('hidden');
+            } else {
+                if (planBadge) {
+                    planBadge.innerText = 'GRATIS';
+                    planBadge.className = 'px-1.5 py-0.5 text-[9px] font-extrabold uppercase rounded bg-amber-500 text-slate-950 flex-shrink-0';
+                }
+                if (btnSidebarUpg) btnSidebarUpg.classList.remove('hidden');
+                if (btnHeaderUpg) btnHeaderUpg.classList.remove('hidden');
+                if (freeBanner) freeBanner.classList.remove('hidden');
+            }
+        }
+
+        // --- DUKUNGAN PWA (DOWNLOAD / INSTALL APLIKASI) ---
+        function setupPwaSupport() {
+            try {
+                const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#2563eb"/><rect x="166" y="86" width="180" height="340" rx="28" fill="none" stroke="#ffffff" stroke-width="28"/><circle cx="256" cy="368" r="16" fill="#ffffff"/></svg>`;
+                const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+                const manifest = {
+                    name: settings.name || 'TechFix POS - Kasir Teknisi HP',
+                    short_name: settings.name || 'TechFix POS',
+                    start_url: location.href,
+                    display: 'standalone',
+                    background_color: '#0f172a',
+                    theme_color: '#0f172a',
+                    icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }]
+                };
+                const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const manifestLink = document.createElement('link');
+                manifestLink.rel = 'manifest';
+                manifestLink.href = URL.createObjectURL(manifestBlob);
+                document.head.appendChild(manifestLink);
+
+                if ('serviceWorker' in navigator && location.protocol === 'https:') {
+                    const swCode = `self.addEventListener('fetch', function(e) {});`;
+                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                    navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+                }
+            } catch (e) {
+                console.warn('PWA setup skipped:', e);
+            }
+
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+            });
+        }
+
+        async function triggerInstallApp() {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                const { outcome } = await deferredInstallPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    showToast('Aplikasi sedang di-install ke perangkat Anda!');
+                }
+                deferredInstallPrompt = null;
+            } else {
+                const modal = document.getElementById('installGuideModal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                lucide.createIcons();
+            }
+        }
+
+        // --- INISIALISASI ---
+        window.onload = async () => {
+            lucide.createIcons();
+            setupPwaSupport();
+            updateDateDisplay();
+            applySettingsUI();
+            updateLicenseUIState();
+            initSupabaseClient();
+
+            if (supabaseClient && isProActive()) {
+                await checkAuthSession();
+            }
+
+            evaluateLockState();
+
+            renderPosCatalog();
+            renderCart();
+            renderServiceList();
+            renderProductTable();
+            renderHistoryTable();
+            updateServiceBadge();
+
+            if (supabaseClient && currentUser && isProActive()) {
+                await syncFromSupabase(true);
+            }
+        };
+
+        // --- SISTEM KUNCI LAYAR & SEKALI LOGIN (AKTIF JIKA LISENSI PRO AKTIF) ---
+        function evaluateLockState() {
+            const lockScreen = document.getElementById('appLockScreen');
+            const mainApp = document.getElementById('mainAppContainer');
+            const pinView = document.getElementById('pinUnlockView');
+            const loginForm = document.getElementById('lockLoginForm');
+            const lockTitle = document.getElementById('lockStoreTitle');
+            const lockSubtitle = document.getElementById('lockSubtitle');
+
+            // Jika belum PRO (Mode Gratis / Trial), langsung buka aplikasi tanpa layar kunci
+            if (!isProActive()) {
+                lockScreen.classList.add('hidden');
+                lockScreen.classList.remove('flex');
+                mainApp.classList.remove('hidden');
+                return;
+            }
+
+            if (lockTitle) lockTitle.innerText = settings.name || activeLicense.store;
+
+            // Jika user PRO sudah login & sesi tab ini sudah dibuka kuncinya (atau belum set PIN)
+            if (currentUser && (isAppUnlocked || !securityPin)) {
+                lockScreen.classList.add('hidden');
+                lockScreen.classList.remove('flex');
+                mainApp.classList.remove('hidden');
+                return;
+            }
+
+            // Jika user PRO punya PIN lokal dan dikunci manual
+            if (!currentUser && securityPin && isAppUnlocked) {
+                lockScreen.classList.add('hidden');
+                lockScreen.classList.remove('flex');
+                mainApp.classList.remove('hidden');
+                return;
+            }
+
+            if (currentUser && securityPin && !isAppUnlocked) {
+                lockScreen.classList.remove('hidden');
+                lockScreen.classList.add('flex');
+                mainApp.classList.add('hidden');
+                pinView.classList.remove('hidden');
+                loginForm.classList.add('hidden');
+                document.getElementById('pinActiveUserEmail').innerText = currentUser.email;
+                lockSubtitle.innerText = 'Masukkan Kode PIN untuk Membuka Kasir';
+                setTimeout(() => document.getElementById('pinUnlockInput').focus(), 100);
+                lucide.createIcons();
+                return;
+            }
+
+            // Default PRO: tampilkan kasir (kunci PIN & login cloud opsional atau lewat tombol Kunci Layar)
+            lockScreen.classList.add('hidden');
+            lockScreen.classList.remove('flex');
+            mainApp.classList.remove('hidden');
+        }
+
+        function lockAppNow() {
+            if (!requireProFeature('Kunci Layar PIN')) return;
+            if (!securityPin) {
+                showToast('Atur Kode PIN terlebih dahulu di menu Pengaturan!');
+                openSettingsModal();
+                return;
+            }
+            isAppUnlocked = false;
+            sessionStorage.removeItem('tf_unlocked');
+            const lockScreen = document.getElementById('appLockScreen');
+            const mainApp = document.getElementById('mainAppContainer');
+            const pinView = document.getElementById('pinUnlockView');
+            const loginForm = document.getElementById('lockLoginForm');
+
+            lockScreen.classList.remove('hidden');
+            lockScreen.classList.add('flex');
+            mainApp.classList.add('hidden');
+            pinView.classList.remove('hidden');
+            loginForm.classList.add('hidden');
+            document.getElementById('pinActiveUserEmail').innerText = currentUser ? currentUser.email : (settings.name || 'Kasir Terkunci');
+            document.getElementById('pinUnlockInput').value = '';
+            document.getElementById('pinErrorBox').classList.add('hidden');
+            lucide.createIcons();
+            showToast('Layar kasir dikunci');
+        }
+
+        function handlePinUnlock(e) {
+            e.preventDefault();
+            const entered = document.getElementById('pinUnlockInput').value.trim();
+            const errBox = document.getElementById('pinErrorBox');
+
+            if (entered === securityPin) {
+                isAppUnlocked = true;
+                sessionStorage.setItem('tf_unlocked', 'true');
+                errBox.classList.add('hidden');
+                document.getElementById('pinUnlockInput').value = '';
+                evaluateLockState();
+                showToast('Kunci berhasil dibuka!');
+            } else {
+                errBox.innerText = 'Kode PIN salah! Silakan coba lagi.';
+                errBox.classList.remove('hidden');
+                document.getElementById('pinUnlockInput').value = '';
+                document.getElementById('pinUnlockInput').focus();
+            }
+        }
+
+        function switchLockToEmailLogin() {
+            document.getElementById('pinUnlockView').classList.add('hidden');
+            document.getElementById('lockLoginForm').classList.remove('hidden');
+            document.getElementById('lockSubtitle').innerText = 'Login Ulang untuk Mengatur Ulang Kode PIN';
+            if (currentUser && currentUser.email) {
+                document.getElementById('lockEmail').value = currentUser.email;
+            }
+        }
+
+        function setLockAuthMode(mode) {
+            authMode = mode;
+            const tabLogin = document.getElementById('lockTabLogin');
+            const tabReg = document.getElementById('lockTabRegister');
+            const btnSubmit = document.getElementById('btnLockSubmit');
+            document.getElementById('lockErrorBox').classList.add('hidden');
+
+            if (mode === 'login') {
+                btnSubmit.innerText = 'Masuk & Buka Kasir';
+                tabLogin.className = 'flex-1 py-2 rounded-lg bg-white text-blue-600 shadow-sm transition-all';
+                tabReg.className = 'flex-1 py-2 rounded-lg text-slate-500 hover:text-slate-800 transition-all';
+            } else {
+                btnSubmit.innerText = 'Daftar Akun & Buka Kasir';
+                tabReg.className = 'flex-1 py-2 rounded-lg bg-white text-blue-600 shadow-sm transition-all';
+                tabLogin.className = 'flex-1 py-2 rounded-lg text-slate-500 hover:text-slate-800 transition-all';
+            }
+        }
+
+        async function handleLockLoginSubmit(e) {
+            e.preventDefault();
+            if (!supabaseClient) {
+                showToast('Konfigurasi Supabase belum aktif!');
+                return;
+            }
+
+            const email = document.getElementById('lockEmail').value.trim();
+            const password = document.getElementById('lockPassword').value;
+            const pin = document.getElementById('lockSetupPin').value.trim();
+            const errBox = document.getElementById('lockErrorBox');
+            const btn = document.getElementById('btnLockSubmit');
+
+            if (!/^[0-9]{4,6}$/.test(pin)) {
+                errBox.innerText = 'Kode PIN wajib berupa 4 sampai 6 digit angka.';
+                errBox.classList.remove('hidden');
+                return;
+            }
+
+            errBox.classList.add('hidden');
+            btn.disabled = true;
+            btn.innerText = 'Memverifikasi...';
+
+            try {
+                if (authMode === 'login') {
+                    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+                    if (error) throw error;
+                    currentUser = data.user;
+                } else {
+                    const { data, error } = await supabaseClient.auth.signUp({ email, password });
+                    if (error) throw error;
+                    products = [];
+                    services = [];
+                    transactions = [];
+                    saveLocalOnly();
+
+                    if (!data.session) {
+                        errBox.className = 'p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs leading-relaxed';
+                        errBox.innerText = 'Akun terdaftar! Cek email konfirmasi Anda (atau matikan "Confirm email" di Supabase Auth Settings lalu klik Masuk).';
+                        errBox.classList.remove('hidden');
+                        btn.disabled = false;
+                        btn.innerText = 'Daftar Akun & Buka Kasir';
+                        return;
+                    }
+                    currentUser = data.user;
+                }
+
+                securityPin = pin;
+                localStorage.setItem('tf_security_pin', pin);
+                isAppUnlocked = true;
+                sessionStorage.setItem('tf_unlocked', 'true');
+
+                updateAuthUI();
+                evaluateLockState();
+                showToast('Selamat datang, ' + email);
+                await syncFromSupabase(true);
+            } catch (err) {
+                errBox.className = 'p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs leading-relaxed';
+                errBox.innerText = formatFetchError(err);
+                errBox.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = authMode === 'login' ? 'Masuk & Buka Kasir' : 'Daftar Akun & Buka Kasir';
+            }
+        }
+
+        // --- INTEGRASI SUPABASE & AUTH EMAIL/PASSWORD ---
+        function normalizeSupabaseUrl(rawUrl) {
+            return (rawUrl || '').trim().replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
+        }
+
+        function initSupabaseClient() {
+            const dot = document.getElementById('cloudStatusDot');
+            const text = document.getElementById('cloudStatusText');
+            const btnSync = document.getElementById('btnSyncNow');
+
+            if (!isProActive()) {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+                text.innerText = 'Mode Gratis (Lokal)';
+                btnSync.classList.add('hidden');
+                return;
+            }
+
+            const cleanUrl = normalizeSupabaseUrl(sbConfig.url);
+            if (cleanUrl && sbConfig.key && window.supabase) {
+                try {
+                    supabaseClient = window.supabase.createClient(cleanUrl, sbConfig.key, {
+                        auth: {
+                            persistSession: true,
+                            autoRefreshToken: true
+                        }
+                    });
+                    dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+                    text.innerText = 'Supabase Cloud Aktif';
+                    btnSync.classList.remove('hidden');
+                } catch (err) {
+                    console.error('Supabase init error:', err);
+                    supabaseClient = null;
+                    dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+                    text.innerText = 'Koneksi Supabase Error';
+                    btnSync.classList.add('hidden');
+                }
+            } else {
+                supabaseClient = null;
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+                text.innerText = 'Mode Lokal (Offline)';
+                btnSync.classList.add('hidden');
+            }
+        }
+
+        async function checkAuthSession() {
+            if (!supabaseClient) return;
+            try {
+                const { data: { session } } = await supabaseClient.auth.getSession();
+                currentUser = session ? session.user : null;
+                updateAuthUI();
+
+                supabaseClient.auth.onAuthStateChange((_event, session) => {
+                    currentUser = session ? session.user : null;
+                    updateAuthUI();
+                });
+            } catch (err) {
+                console.warn('Auth session check:', err);
+            }
+        }
+
+        function updateAuthUI() {
+            const headerText = document.getElementById('headerAuthText');
+            const sidebarEmail = document.getElementById('authUserEmail');
+            const sidebarBtn = document.getElementById('btnAuthSidebar');
+
+            if (currentUser) {
+                if (headerText) headerText.innerText = currentUser.email.split('@')[0];
+                if (sidebarEmail) sidebarEmail.innerText = currentUser.email;
+                if (sidebarBtn) sidebarBtn.innerText = 'Akun';
+            } else {
+                if (headerText) headerText.innerText = isProActive() ? 'Login Cloud' : 'Mode Trial';
+                if (sidebarEmail) sidebarEmail.innerText = isProActive() ? 'Belum Login Cloud' : 'Mode Gratis (Trial)';
+                if (sidebarBtn) sidebarBtn.innerText = 'Login';
+            }
+        }
+
+        function openAuthModal() {
+            if (!requireProFeature('Login & Cloud Sync Supabase')) return;
+            const modal = document.getElementById('authModal');
+            const loggedInView = document.getElementById('authLoggedInView');
+            const authForm = document.getElementById('authForm');
+            const errBox = document.getElementById('authErrorBox');
+            errBox.classList.add('hidden');
+
+            if (currentUser) {
+                document.getElementById('authModalTitle').innerText = 'Status Akun';
+                document.getElementById('loggedInEmailDisplay').innerText = currentUser.email;
+                loggedInView.classList.remove('hidden');
+                authForm.classList.add('hidden');
+            } else {
+                setAuthMode('login');
+                loggedInView.classList.add('hidden');
+                authForm.classList.remove('hidden');
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function setAuthMode(mode) {
+            authMode = mode;
+            const tabLogin = document.getElementById('tabLoginMode');
+            const tabReg = document.getElementById('tabRegisterMode');
+            const btnSubmit = document.getElementById('btnAuthSubmit');
+            const title = document.getElementById('authModalTitle');
+            document.getElementById('authErrorBox').classList.add('hidden');
+
+            if (mode === 'login') {
+                title.innerText = 'Login Akun Konter';
+                btnSubmit.innerText = 'Masuk Sekarang';
+                tabLogin.className = 'flex-1 py-2 rounded-lg bg-white text-blue-600 shadow-sm transition-all';
+                tabReg.className = 'flex-1 py-2 rounded-lg text-slate-500 hover:text-slate-800 transition-all';
+            } else {
+                title.innerText = 'Daftar Akun Baru';
+                btnSubmit.innerText = 'Daftar & Masuk';
+                tabReg.className = 'flex-1 py-2 rounded-lg bg-white text-blue-600 shadow-sm transition-all';
+                tabLogin.className = 'flex-1 py-2 rounded-lg text-slate-500 hover:text-slate-800 transition-all';
+            }
+        }
+
+        function formatFetchError(err) {
+            const msg = err?.message || String(err);
+            if (msg.includes('Failed to fetch') || msg.includes('NetworkError')) {
+                return 'Gagal terhubung ke server Supabase (Failed to fetch). Pastikan proyek Supabase Anda tidak sedang "Paused" di dashboard Supabase dan koneksi internet stabil.';
+            }
+            return msg;
+        }
+
+        async function handleAuthSubmit(e) {
+            e.preventDefault();
+            if (!supabaseClient) {
+                showToast('Konfigurasi Supabase belum aktif!');
+                return;
+            }
+
+            const email = document.getElementById('authEmail').value.trim();
+            const password = document.getElementById('authPassword').value;
+            const errBox = document.getElementById('authErrorBox');
+            const btn = document.getElementById('btnAuthSubmit');
+
+            errBox.classList.add('hidden');
+            btn.disabled = true;
+            btn.innerText = 'Memproses...';
+
+            try {
+                if (authMode === 'login') {
+                    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+                    if (error) throw error;
+                    currentUser = data.user;
+                    updateAuthUI();
+                    closeModal('authModal');
+                    showToast('Berhasil login sebagai ' + email);
+                    await syncFromSupabase(true);
+                } else {
+                    const { data, error } = await supabaseClient.auth.signUp({ email, password });
+                    if (error) throw error;
+
+                    products = [];
+                    services = [];
+                    transactions = [];
+                    saveLocalOnly();
+
+                    if (!data.session) {
+                        errBox.className = 'p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs leading-relaxed';
+                        errBox.innerText = 'Akun terdaftar & data demo dikosongkan! Cek email konfirmasi Anda lalu klik Masuk.';
+                        errBox.classList.remove('hidden');
+                        btn.disabled = false;
+                        btn.innerText = 'Daftar & Masuk';
+                        return;
+                    }
+                    currentUser = data.user;
+                    updateAuthUI();
+                    closeModal('authModal');
+                    renderPosCatalog();
+                    renderServiceList();
+                    renderProductTable();
+                    renderHistoryTable();
+                    updateServiceBadge();
+                    showToast('Akun baru siap! Data demo telah dikosongkan.');
+                }
+            } catch (err) {
+                errBox.className = 'p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs leading-relaxed';
+                errBox.innerText = formatFetchError(err);
+                errBox.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = authMode === 'login' ? 'Masuk Sekarang' : 'Daftar & Masuk';
+            }
+        }
+
+        async function handleLogout() {
+            if (supabaseClient) {
+                await supabaseClient.auth.signOut();
+            }
+            currentUser = null;
+            isAppUnlocked = false;
+            sessionStorage.removeItem('tf_unlocked');
+            updateAuthUI();
+            closeModal('authModal');
+            evaluateLockState();
+            showToast('Anda telah keluar dari akun.');
+        }
+
+        async function syncFromSupabase(silent = false) {
+            if (!isProActive()) {
+                if (!silent) requireProFeature('Sinkronisasi Cloud Supabase');
+                return;
+            }
+            if (!supabaseClient) return;
+            try {
+                const [resProd, resSrv, resTrx, resSet] = await Promise.all([
+                    supabaseClient.from('products').select('*'),
+                    supabaseClient.from('services').select('*'),
+                    supabaseClient.from('transactions').select('*').order('id', { ascending: false }),
+                    supabaseClient.from('store_settings').select('*').eq('id', 1).maybeSingle()
+                ]);
+
+                if (resProd.error) throw resProd.error;
+                if (resSrv.error) throw resSrv.error;
+                if (resTrx.error) throw resTrx.error;
+
+                if (resProd.data && resProd.data.length > 0) products = resProd.data;
+                if (resSrv.data && resSrv.data.length > 0) services = resSrv.data;
+                if (resTrx.data && resTrx.data.length > 0) {
+                    transactions = resTrx.data.map(t => ({
+                        ...t,
+                        dateOnly: t.date_only || t.dateOnly
+                    }));
+                }
+                if (resSet.data) {
+                    settings = {
+                        name: resSet.data.name || settings.name,
+                        address: resSet.data.address || settings.address,
+                        phone: resSet.data.phone || settings.phone,
+                        footer: resSet.data.footer || settings.footer
+                    };
+                    applySettingsUI();
+                }
+
+                saveLocalOnly();
+                renderPosCatalog();
+                renderServiceList();
+                renderProductTable();
+                renderHistoryTable();
+                updateServiceBadge();
+
+                const banner = document.getElementById('supabasePermBanner');
+                if (banner) banner.classList.add('hidden');
+
+                if (!silent) showToast('Data berhasil disinkronkan dari Supabase!');
+            } catch (err) {
+                const isPermErr = err.code === '42501' || (err.message && err.message.includes('permission denied'));
+                const banner = document.getElementById('supabasePermBanner');
+                if (isPermErr && banner) {
+                    banner.classList.remove('hidden');
+                }
+                if (!silent) {
+                    showToast(isPermErr ? 'Izin tabel ditolak (42501). Jalankan perintah GRANT SQL di Supabase!' : 'Gagal sinkronisasi: ' + formatFetchError(err));
+                }
+            }
+        }
+
+        async function pushLocalToSupabase() {
+            if (!requireProFeature('Upload Cloud Supabase')) return;
+            if (!supabaseClient) {
+                showToast('Isi URL dan Anon Key Supabase terlebih dahulu!');
+                return;
+            }
+            try {
+                showToast('Mengunggah data lokal ke Supabase...');
+                if (products.length > 0) {
+                    const { error } = await supabaseClient.from('products').upsert(products);
+                    if (error) throw error;
+                }
+                if (services.length > 0) {
+                    const { error } = await supabaseClient.from('services').upsert(services);
+                    if (error) throw error;
+                }
+                if (transactions.length > 0) {
+                    const mappedTrx = transactions.map(t => ({
+                        id: t.id,
+                        timestamp: t.timestamp,
+                        date_only: t.dateOnly,
+                        customer: t.customer,
+                        phone: t.phone || '',
+                        items: t.items,
+                        subtotal: t.subtotal,
+                        discount: t.discount,
+                        total: t.total,
+                        paid: t.paid,
+                        change: t.change,
+                        method: t.method
+                    }));
+                    const { error } = await supabaseClient.from('transactions').upsert(mappedTrx);
+                    if (error) throw error;
+                }
+                await supabaseClient.from('store_settings').upsert({ id: 1, ...settings });
+                showToast('Semua data lokal berhasil masuk ke Supabase!');
+            } catch (err) {
+                console.error('Push error:', err);
+                showToast('Gagal upload: ' + formatFetchError(err));
+            }
+        }
+
+        async function testAndSyncSupabase() {
+            if (!requireProFeature('Koneksi Cloud Supabase')) return;
+            const url = normalizeSupabaseUrl(document.getElementById('setSupabaseUrl').value);
+            const key = document.getElementById('setSupabaseKey').value.trim();
+            if (!url || !key) {
+                showToast('Harap isi Project URL dan Anon Key!');
+                return;
+            }
+            document.getElementById('setSupabaseUrl').value = url;
+            sbConfig = { url, key };
+            localStorage.setItem('tf_supabase', JSON.stringify(sbConfig));
+            initSupabaseClient();
+            await syncFromSupabase(false);
+        }
+
+        function toggleSqlGuide() {
+            const box = document.getElementById('sqlGuideBox');
+            box.classList.toggle('hidden');
+        }
+
+        function copySqlScript() {
+            const textarea = document.getElementById('supabaseSqlCode');
+            textarea.select();
+            document.execCommand('copy');
+            showToast('Kode SQL berhasil disalin!');
+        }
+
+        function saveLocalOnly() {
+            localStorage.setItem('tf_settings', JSON.stringify(settings));
+            localStorage.setItem('tf_products', JSON.stringify(products));
+            localStorage.setItem('tf_services', JSON.stringify(services));
+            localStorage.setItem('tf_transactions', JSON.stringify(transactions));
+            updateServiceBadge();
+        }
+
+        function saveAllData() {
+            saveLocalOnly();
+        }
+
+        function formatRupiah(angka) {
+            return 'Rp ' + Number(angka).toLocaleString('id-ID');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').innerText = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3200);
+        }
+
+        function updateDateDisplay() {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').innerText = new Date().toLocaleDateString('id-ID', options);
+        }
+
+        // --- NAVIGASI TAB ---
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById('tab-' + tabName).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white', 'shadow-md');
+                btn.classList.add('text-slate-400', 'hover:text-white', 'hover:bg-slate-800');
+            });
+            const activeBtn = document.getElementById('nav-' + tabName);
+            activeBtn.classList.remove('text-slate-400', 'hover:text-white', 'hover:bg-slate-800');
+            activeBtn.classList.add('bg-blue-600', 'text-white', 'shadow-md');
+
+            const titles = {
+                'kasir': 'Kasir & Transaksi',
+                'servis': 'Manajemen Antrean Servis HP',
+                'produk': 'Katalog Sparepart, Jasa & Aksesoris',
+                'riwayat': 'Riwayat Transaksi & Laporan'
+            };
+            document.getElementById('pageTitle').innerText = titles[tabName];
+
+            if (tabName === 'kasir') renderPosCatalog();
+            if (tabName === 'servis') renderServiceList();
+            if (tabName === 'produk') renderProductTable();
+            if (tabName === 'riwayat') renderHistoryTable();
+        }
+
+        // --- MODUL 1: KASIR / POS ---
+        function filterPosCategory(cat, btnEl) {
+            currentPosCategory = cat;
+            document.querySelectorAll('.pos-cat-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white');
+                btn.classList.add('bg-slate-100', 'text-slate-600');
+            });
+            if (btnEl) {
+                btnEl.classList.remove('bg-slate-100', 'text-slate-600');
+                btnEl.classList.add('bg-blue-600', 'text-white');
+            }
+            renderPosCatalog();
+        }
+
+        function renderPosCatalog() {
+            const grid = document.getElementById('posCatalogGrid');
+            const keyword = document.getElementById('posSearch').value.toLowerCase();
+            grid.innerHTML = '';
+
+            if (currentPosCategory === 'all' || currentPosCategory === 'servis_siap') {
+                const readyServices = services.filter(s => s.status === 'Selesai' && (
+                    s.customer.toLowerCase().includes(keyword) || 
+                    s.device.toLowerCase().includes(keyword) ||
+                    s.id.toLowerCase().includes(keyword)
+                ));
+
+                readyServices.forEach(srv => {
+                    grid.innerHTML += `
+                        <div onclick="addServiceToCart('${srv.id}')" class="bg-emerald-50/80 hover:bg-emerald-100/80 border border-emerald-200 p-3.5 rounded-2xl cursor-pointer transition-all flex flex-col justify-between group">
+                            <div>
+                                <div class="flex justify-between items-start gap-2 mb-1">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider bg-emerald-600 text-white px-2 py-0.5 rounded-md">Servis Siap</span>
+                                    <span class="text-[11px] font-mono text-emerald-700 font-semibold">${srv.id}</span>
+                                </div>
+                                <h4 class="font-bold text-slate-800 text-sm line-clamp-1">${srv.device}</h4>
+                                <p class="text-xs text-slate-600 line-clamp-1 mt-0.5">${srv.customer} • ${srv.issue}</p>
+                            </div>
+                            <div class="mt-3 pt-2 border-t border-emerald-200/70 flex justify-between items-center">
+                                <span class="font-bold text-emerald-700 text-sm">${formatRupiah(srv.cost)}</span>
+                                <span class="text-xs bg-white text-emerald-700 px-2 py-1 rounded-lg font-semibold shadow-sm group-hover:bg-emerald-600 group-hover:text-white transition-colors">+ Bayar</span>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            if (currentPosCategory !== 'servis_siap') {
+                const filteredProducts = products.filter(p => {
+                    const matchCat = currentPosCategory === 'all' || p.category === currentPosCategory;
+                    const matchKey = p.name.toLowerCase().includes(keyword);
+                    return matchCat && matchKey;
+                });
+
+                filteredProducts.forEach(prod => {
+                    const isOutOfStock = prod.stock <= 0;
+                    const badgeColor = prod.category === 'Jasa' ? 'bg-purple-100 text-purple-700' : 
+                                       prod.category === 'Sparepart' ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-700';
+
+                    grid.innerHTML += `
+                        <div onclick="${isOutOfStock ? '' : `addToCart('${prod.id}')`}" class="bg-white border border-slate-200 p-3.5 rounded-2xl ${isOutOfStock ? 'opacity-50 cursor-not-allowed' : 'hover:border-blue-400 hover:shadow-md cursor-pointer'} transition-all flex flex-col justify-between">
+                            <div>
+                                <div class="flex justify-between items-center mb-1.5">
+                                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md ${badgeColor}">${prod.category}</span>
+                                    <span class="text-[11px] text-slate-400">${prod.category === 'Jasa' ? 'Tersedia' : 'Stok: ' + prod.stock}</span>
+                                </div>
+                                <h4 class="font-semibold text-slate-800 text-sm line-clamp-2">${prod.name}</h4>
+                            </div>
+                            <div class="mt-3 pt-2 border-t border-slate-100 flex justify-between items-center">
+                                <span class="font-bold text-blue-600 text-sm">${formatRupiah(prod.price)}</span>
+                                <div class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center text-sm font-bold">+</div>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            if (grid.innerHTML === '') {
+                grid.innerHTML = `<div class="col-span-full text-center py-10 text-slate-400 text-sm">Tidak ada item atau servis yang ditemukan.</div>`;
+            }
+        }
+
+        function addToCart(productId) {
+            const prod = products.find(p => p.id === productId);
+            if (!prod || prod.stock <= 0) return;
+
+            const existing = cart.find(item => item.id === productId);
+            if (existing) {
+                if (prod.category !== 'Jasa' && existing.qty >= prod.stock) {
+                    showToast('Stok barang tidak mencukupi!');
+                    return;
+                }
+                existing.qty += 1;
+            } else {
+                cart.push({
+                    id: prod.id,
+                    name: prod.name,
+                    price: prod.price,
+                    qty: 1,
+                    type: 'product'
+                });
+            }
+            renderCart();
+        }
+
+        function addServiceToCart(serviceId) {
+            const srv = services.find(s => s.id === serviceId);
+            if (!srv) return;
+
+            const existing = cart.find(item => item.id === serviceId);
+            if (existing) {
+                showToast('Nota servis ini sudah ada di keranjang!');
+                return;
+            }
+
+            cart.push({
+                id: srv.id,
+                name: `Servis ${srv.device} (${srv.issue})`,
+                price: srv.cost,
+                qty: 1,
+                type: 'service',
+                warranty: srv.warranty,
+                phone: srv.phone
+            });
+            document.getElementById('cartCustomerName').value = srv.customer;
+            document.getElementById('cartCustomerPhone').value = srv.phone || '';
+            renderCart();
+            showToast('Servis ditambahkan ke keranjang');
+        }
+
+        function addCustomItemToCart() {
+            const nameInput = document.getElementById('customItemName');
+            const priceInput = document.getElementById('customItemPrice');
+            const name = nameInput.value.trim();
+            const price = parseInt(priceInput.value);
+
+            if (!name || isNaN(price) || price < 0) {
+                showToast('Isi nama item dan harga dengan benar!');
+                return;
+            }
+
+            cart.push({
+                id: 'CUST-' + Date.now(),
+                name: name,
+                price: price,
+                qty: 1,
+                type: 'custom'
+            });
+
+            nameInput.value = '';
+            priceInput.value = '';
+            renderCart();
+        }
+
+        function updateCartQty(index, delta) {
+            const item = cart[index];
+            if (item.type === 'service') {
+                if (delta < 0) cart.splice(index, 1);
+                renderCart();
+                return;
+            }
+
+            const newQty = item.qty + delta;
+            if (newQty <= 0) {
+                cart.splice(index, 1);
+            } else {
+                if (item.type === 'product') {
+                    const prod = products.find(p => p.id === item.id);
+                    if (prod && prod.category !== 'Jasa' && newQty > prod.stock) {
+                        showToast('Mencapai batas stok tersedia!');
+                        return;
+                    }
+                }
+                item.qty = newQty;
+            }
+            renderCart();
+        }
+
+        function clearCart() {
+            cart = [];
+            document.getElementById('cartCustomerName').value = '';
+            document.getElementById('cartCustomerPhone').value = '';
+            document.getElementById('cartDiscount').value = 0;
+            document.getElementById('amountPaid').value = '';
+            renderCart();
+        }
+
+        function renderCart() {
+            const list = document.getElementById('cartItemsList');
+            if (cart.length === 0) {
+                list.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-slate-400 py-8">
+                        <i data-lucide="shopping-bag" class="w-10 h-10 mb-2 opacity-40"></i>
+                        <p class="text-xs">Keranjang masih kosong</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                updateCartTotals();
+                return;
+            }
+
+            list.innerHTML = cart.map((item, idx) => `
+                <div class="flex items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                    <div class="flex-1 min-w-0">
+                        <p class="text-xs font-semibold text-slate-800 truncate">${item.name}</p>
+                        <p class="text-[11px] text-blue-600 font-medium">${formatRupiah(item.price)}</p>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="updateCartQty(${idx}, -1)" class="w-6 h-6 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 flex items-center justify-center text-xs font-bold">-</button>
+                        <span class="w-6 text-center text-xs font-bold">${item.qty}</span>
+                        <button onclick="updateCartQty(${idx}, 1)" class="w-6 h-6 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 flex items-center justify-center text-xs font-bold">+</button>
+                    </div>
+                </div>
+            `).join('');
+
+            updateCartTotals();
+        }
+
+        function updateCartTotals() {
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            const discount = parseInt(document.getElementById('cartDiscount').value) || 0;
+            const total = Math.max(0, subtotal - discount);
+
+            document.getElementById('cartSubtotal').innerText = formatRupiah(subtotal);
+            document.getElementById('cartTotal').innerText = formatRupiah(total);
+            calculateChange();
+        }
+
+        function calculateChange() {
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            const discount = parseInt(document.getElementById('cartDiscount').value) || 0;
+            const total = Math.max(0, subtotal - discount);
+            const paid = parseInt(document.getElementById('amountPaid').value) || 0;
+            const change = paid - total;
+
+            const changeEl = document.getElementById('changeAmount');
+            if (paid === 0) {
+                changeEl.innerText = 'Rp 0';
+                changeEl.className = 'font-bold text-slate-600 text-sm';
+            } else if (change < 0) {
+                changeEl.innerText = 'Kurang ' + formatRupiah(Math.abs(change));
+                changeEl.className = 'font-bold text-rose-600 text-sm';
+            } else {
+                changeEl.innerText = formatRupiah(change);
+                changeEl.className = 'font-bold text-emerald-600 text-sm';
+            }
+        }
+
+        function processCheckout() {
+            if (cart.length === 0) {
+                showToast('Keranjang masih kosong!');
+                return;
+            }
+
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            const discount = parseInt(document.getElementById('cartDiscount').value) || 0;
+            const total = Math.max(0, subtotal - discount);
+            const paidInput = parseInt(document.getElementById('amountPaid').value);
+            const paid = isNaN(paidInput) ? total : paidInput;
+
+            if (paid < total) {
+                showToast('Uang pembayaran kurang dari total tagihan!');
+                return;
+            }
+
+            const customerName = document.getElementById('cartCustomerName').value.trim() || 'Pelanggan Umum';
+            const paymentMethod = document.getElementById('paymentMethod').value;
+            let customerPhone = document.getElementById('cartCustomerPhone').value.trim();
+
+            cart.forEach(item => {
+                if (item.type === 'product') {
+                    const prod = products.find(p => p.id === item.id);
+                    if (prod && prod.category !== 'Jasa') {
+                        prod.stock = Math.max(0, prod.stock - item.qty);
+                    }
+                } else if (item.type === 'service') {
+                    const srv = services.find(s => s.id === item.id);
+                    if (srv) {
+                        srv.status = 'Diambil';
+                        if (!customerPhone) customerPhone = srv.phone;
+                    }
+                }
+            });
+
+            const newTransaction = {
+                id: 'INV-' + Date.now().toString().slice(-6),
+                timestamp: new Date().toLocaleString('id-ID'),
+                dateOnly: new Date().toLocaleDateString('id-ID'),
+                customer: customerName,
+                phone: customerPhone,
+                items: JSON.parse(JSON.stringify(cart)),
+                subtotal: subtotal,
+                discount: discount,
+                total: total,
+                paid: paid,
+                change: paid - total,
+                method: paymentMethod
+            };
+
+            transactions.unshift(newTransaction);
+            saveAllData();
+
+            if (supabaseClient && isProActive()) {
+                supabaseClient.from('transactions').insert({
+                    id: newTransaction.id,
+                    timestamp: newTransaction.timestamp,
+                    date_only: newTransaction.dateOnly,
+                    customer: newTransaction.customer,
+                    phone: newTransaction.phone || '',
+                    items: newTransaction.items,
+                    subtotal: newTransaction.subtotal,
+                    discount: newTransaction.discount,
+                    total: newTransaction.total,
+                    paid: newTransaction.paid,
+                    change: newTransaction.change,
+                    method: newTransaction.method
+                }).then(({ error }) => {
+                    if (error) console.error('Supabase insert trx error:', error);
+                });
+                supabaseClient.from('products').upsert(products).then();
+                supabaseClient.from('services').upsert(services).then();
+            }
+
+            clearCart();
+            renderPosCatalog();
+            renderProductTable();
+            renderServiceList();
+            renderHistoryTable();
+
+            showReceipt(newTransaction);
+            showToast('Transaksi berhasil disimpan!');
+        }
+
+        // --- MODUL 2: ANTREAN SERVIS HP ---
+        function updateServiceBadge() {
+            const activeCount = services.filter(s => s.status === 'Menunggu' || s.status === 'Dikerjakan').length;
+            document.getElementById('badge-servis').innerText = activeCount;
+        }
+
+        function openNewServiceModal(srvId = null) {
+            if (!srvId && !isProActive() && services.length >= 3) {
+                requireProFeature('Antrean Servis Unlimited (Maks. 3 di Mode Gratis)');
+                return;
+            }
+            const modal = document.getElementById('serviceModal');
+            document.getElementById('serviceForm').reset();
+
+            if (srvId) {
+                const srv = services.find(s => s.id === srvId);
+                document.getElementById('serviceModalTitle').innerText = 'Edit Data Servis (' + srv.id + ')';
+                document.getElementById('srvId').value = srv.id;
+                document.getElementById('srvCustomer').value = srv.customer;
+                document.getElementById('srvPhone').value = srv.phone;
+                document.getElementById('srvDevice').value = srv.device;
+                document.getElementById('srvPasscode').value = srv.passcode;
+                document.getElementById('srvIssue').value = srv.issue;
+                document.getElementById('srvCost').value = srv.cost;
+                document.getElementById('srvStatus').value = srv.status;
+                document.getElementById('srvWarranty').value = srv.warranty;
+            } else {
+                document.getElementById('serviceModalTitle').innerText = 'Form Penerimaan Servis HP';
+                document.getElementById('srvId').value = '';
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function saveService(e, openWaAfter = false) {
+            if (e) e.preventDefault();
+            const id = document.getElementById('srvId').value;
+            if (!id && !isProActive() && services.length >= 3) {
+                requireProFeature('Antrean Servis Unlimited');
+                return;
+            }
+            const data = {
+                id: id || 'SRV-' + Math.floor(1000 + Math.random() * 9000),
+                date: id ? services.find(s => s.id === id).date : new Date().toLocaleDateString('id-ID'),
+                customer: document.getElementById('srvCustomer').value.trim(),
+                phone: document.getElementById('srvPhone').value.trim(),
+                device: document.getElementById('srvDevice').value.trim(),
+                passcode: document.getElementById('srvPasscode').value.trim() || '-',
+                issue: document.getElementById('srvIssue').value.trim(),
+                cost: parseInt(document.getElementById('srvCost').value) || 0,
+                status: document.getElementById('srvStatus').value,
+                warranty: document.getElementById('srvWarranty').value
+            };
+
+            if (!data.customer || !data.phone || !data.device || !data.issue) {
+                showToast('Harap lengkapi semua kolom wajib (*)!');
+                return;
+            }
+
+            if (id) {
+                const idx = services.findIndex(s => s.id === id);
+                services[idx] = data;
+                showToast('Data servis diperbarui!');
+            } else {
+                services.unshift(data);
+                showToast('Servis baru berhasil dicatat!');
+            }
+
+            saveAllData();
+            if (supabaseClient && isProActive()) {
+                supabaseClient.from('services').upsert(data).then(({ error }) => {
+                    if (error) console.error('Supabase upsert service error:', error);
+                });
+            }
+
+            closeModal('serviceModal');
+            renderServiceList();
+            renderPosCatalog();
+
+            if (openWaAfter) {
+                sendWaNotification(data.id, 'terima');
+            }
+        }
+
+        function saveServiceAndSendWa() {
+            if (!requireProFeature('Kirim Info Otomatis ke WhatsApp')) return;
+            saveService(null, true);
+        }
+
+        function changeServiceStatus(id, newStatus) {
+            const srv = services.find(s => s.id === id);
+            if (srv) {
+                srv.status = newStatus;
+                saveAllData();
+                if (supabaseClient && isProActive()) {
+                    supabaseClient.from('services').update({ status: newStatus }).eq('id', id).then();
+                }
+                renderServiceList();
+                renderPosCatalog();
+                showToast(`Status ${srv.id} diubah menjadi ${newStatus}`);
+            }
+        }
+
+        let activeWaService = null;
+
+        function formatWaNumber(phone) {
+            let clean = (phone || '').replace(/[^0-9]/g, '');
+            if (clean.startsWith('0')) clean = '62' + clean.slice(1);
+            return clean;
+        }
+
+        function sendWaNotification(id, defaultTemplate = null) {
+            if (!requireProFeature('Notifikasi WhatsApp Pelanggan')) return;
+            const srv = services.find(s => s.id === id);
+            if (!srv) return;
+            activeWaService = srv;
+
+            document.getElementById('waTargetName').innerText = `${srv.customer} (${srv.device})`;
+            document.getElementById('waTargetPhone').innerText = srv.phone || 'Belum diisi';
+
+            let tpl = defaultTemplate;
+            if (!tpl) {
+                if (srv.status === 'Selesai') tpl = 'selesai';
+                else tpl = 'terima';
+            }
+            applyWaTemplate(tpl);
+
+            const modal = document.getElementById('waModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function applyWaTemplate(type) {
+            if (!activeWaService) return;
+            const s = activeWaService;
+            let msg = '';
+
+            if (type === 'terima') {
+                msg = `Halo Kak *${s.customer}*,\n\nTerima kasih telah mempercayakan perbaikan perangkat Anda di *${settings.name}*.\n\n*TANDA TERIMA SERVIS*\n• No. Nota: *${s.id}*\n• Tanggal: ${s.date}\n• Unit HP: *${s.device}*\n• Keluhan: ${s.issue}\n• Estimasi Biaya: *${formatRupiah(s.cost)}*\n• Garansi: ${s.warranty}\n\nKami akan segera melakukan pengecekan & mengabari kembali setelah unit selesai. Terima kasih! 🙏`;
+            } else if (type === 'konfirmasi') {
+                msg = `Halo Kak *${s.customer}*,\n\nKami dari *${settings.name}* ingin mengonfirmasi terkait pengerjaan unit *${s.device}* (Nota: *${s.id}*).\n\nSetelah dicek teknisi, ditemukan kendala/kebutuhan sparepart tambahan dengan estimasi biaya menjadi *${formatRupiah(s.cost)}*.\n\nMohon konfirmasinya apakah perbaikan dapat kami lanjutkan? Terima kasih 🙏`;
+            } else if (type === 'selesai') {
+                msg = `Halo Kak *${s.customer}*,\n\nKabar baik! Servis HP Anda telah *SELESAI* dikerjakan dan siap diambil di *${settings.name}*.\n\n• No. Nota: *${s.id}*\n• Unit HP: *${s.device}*\n• Perbaikan: ${s.issue}\n• Total Biaya: *${formatRupiah(s.cost)}*\n• Garansi: ${s.warranty}\n\nSilakan datang ke konter pada jam operasional kami (${settings.address}). Terima kasih! 😊`;
+            } else if (type === 'kendala') {
+                msg = `Halo Kak *${s.customer}*,\n\nMohon maaf, setelah dilakukan pengecekan mendalam oleh teknisi *${settings.name}*, unit *${s.device}* (Nota: *${s.id}*) belum dapat kami selesaikan karena kendala komponen/IC.\n\nUnit dapat diambil kembali tanpa dikenakan biaya pengecekan. Terima kasih atas pengertiannya 🙏`;
+            }
+
+            document.getElementById('waMessageText').value = msg;
+        }
+
+        function executeSendWa() {
+            if (!activeWaService) return;
+            const phone = formatWaNumber(activeWaService.phone);
+            if (!phone) {
+                showToast('Nomor WhatsApp pelanggan tidak valid!');
+                return;
+            }
+            const text = document.getElementById('waMessageText').value.trim();
+            if (!text) {
+                showToast('Isi pesan tidak boleh kosong!');
+                return;
+            }
+            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, '_blank');
+            closeModal('waModal');
+        }
+
+        function payServiceDirect(id) {
+            switchTab('kasir');
+            addServiceToCart(id);
+        }
+
+        function deleteService(id) {
+            services = services.filter(s => s.id !== id);
+            saveAllData();
+            if (supabaseClient && isProActive()) {
+                supabaseClient.from('services').delete().eq('id', id).then();
+            }
+            renderServiceList();
+            renderPosCatalog();
+            showToast('Data servis dihapus');
+        }
+
+        function renderServiceList() {
+            document.getElementById('stat-pending').innerText = services.filter(s => s.status === 'Menunggu').length;
+            document.getElementById('stat-progress').innerText = services.filter(s => s.status === 'Dikerjakan').length;
+            document.getElementById('stat-done').innerText = services.filter(s => s.status === 'Selesai').length;
+            document.getElementById('stat-picked').innerText = services.filter(s => s.status === 'Diambil').length;
+
+            const grid = document.getElementById('serviceListGrid');
+            const keyword = document.getElementById('serviceSearch').value.toLowerCase();
+            const statusFilter = document.getElementById('serviceStatusFilter').value;
+
+            const filtered = services.filter(s => {
+                const matchStatus = statusFilter === 'all' || s.status === statusFilter;
+                const matchKey = s.customer.toLowerCase().includes(keyword) || 
+                                 s.device.toLowerCase().includes(keyword) || 
+                                 s.id.toLowerCase().includes(keyword);
+                return matchStatus && matchKey;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full bg-white p-10 rounded-2xl border border-slate-200 text-center text-slate-400 text-sm">Belum ada data antrean servis pada filter ini.</div>`;
+                return;
+            }
+
+            const statusBadge = {
+                'Menunggu': 'bg-amber-100 text-amber-800 border-amber-200',
+                'Dikerjakan': 'bg-blue-100 text-blue-800 border-blue-200',
+                'Selesai': 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                'Diambil': 'bg-slate-100 text-slate-600 border-slate-200'
+            };
+
+            grid.innerHTML = filtered.map(srv => `
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between hover:shadow-md transition-all">
+                    <div>
+                        <div class="flex justify-between items-start gap-2 mb-3">
+                            <div>
+                                <span class="text-xs font-mono font-bold text-blue-600">${srv.id}</span>
+                                <span class="text-[11px] text-slate-400 ml-2">${srv.date}</span>
+                            </div>
+                            <span class="text-xs font-semibold px-2.5 py-1 rounded-full border ${statusBadge[srv.status]}">${srv.status}</span>
+                        </div>
+
+                        <h4 class="font-bold text-slate-800 text-base">${srv.device}</h4>
+                        <p class="text-xs font-medium text-slate-600 mt-0.5 flex items-center gap-1.5">
+                            <i data-lucide="user" class="w-3.5 h-3.5 text-slate-400"></i> ${srv.customer} (${srv.phone})
+                        </p>
+
+                        <div class="mt-3 p-3 bg-slate-50 rounded-xl border border-slate-100 space-y-1.5 text-xs">
+                            <p><span class="text-slate-400">Keluhan:</span> <span class="text-slate-700 font-medium">${srv.issue}</span></p>
+                            <p><span class="text-slate-400">Sandi/Note:</span> <span class="text-slate-700">${srv.passcode}</span></p>
+                            <p><span class="text-slate-400">Garansi:</span> <span class="text-slate-700">${srv.warranty}</span></p>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-slate-100 space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-slate-500">Estimasi Biaya</span>
+                            <span class="font-bold text-base text-slate-800">${formatRupiah(srv.cost)}</span>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <select onchange="changeServiceStatus('${srv.id}', this.value)" class="flex-1 text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="Menunggu" ${srv.status === 'Menunggu' ? 'selected' : ''}>Menunggu</option>
+                                <option value="Dikerjakan" ${srv.status === 'Dikerjakan' ? 'selected' : ''}>Dikerjakan</option>
+                                <option value="Selesai" ${srv.status === 'Selesai' ? 'selected' : ''}>Selesai</option>
+                                <option value="Diambil" ${srv.status === 'Diambil' ? 'selected' : ''}>Diambil</option>
+                            </select>
+
+                            <button onclick="sendWaNotification('${srv.id}')" title="Kirim Info ke WhatsApp Pelanggan (PRO)" class="p-2 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 rounded-xl border border-emerald-200 transition-colors">
+                                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="openNewServiceModal('${srv.id}')" title="Edit Servis" class="p-2 bg-slate-100 text-slate-600 hover:bg-slate-200 rounded-xl transition-colors">
+                                <i data-lucide="edit-3" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="deleteService('${srv.id}')" title="Hapus" class="p-2 bg-rose-50 text-rose-600 hover:bg-rose-100 rounded-xl transition-colors">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+
+                        ${srv.status === 'Selesai' ? `
+                            <button onclick="payServiceDirect('${srv.id}')" class="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shadow-sm transition-all flex items-center justify-center gap-1.5">
+                                <i data-lucide="credit-card" class="w-3.5 h-3.5"></i> Proses Pembayaran di Kasir
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        // --- MODUL 3: KATALOG PRODUK & JASA ---
+        function openProductModal(prodId = null) {
+            if (!prodId && !isProActive() && products.length >= 5) {
+                requireProFeature('Katalog Sparepart Unlimited (Maks. 5 di Mode Gratis)');
+                return;
+            }
+            const modal = document.getElementById('productModal');
+            document.getElementById('productForm').reset();
+
+            if (prodId) {
+                const prod = products.find(p => p.id === prodId);
+                document.getElementById('productModalTitle').innerText = 'Edit Item Katalog';
+                document.getElementById('prodId').value = prod.id;
+                document.getElementById('prodName').value = prod.name;
+                document.getElementById('prodCategory').value = prod.category;
+                document.getElementById('prodStock').value = prod.stock;
+                document.getElementById('prodPrice').value = prod.price;
+            } else {
+                document.getElementById('productModalTitle').innerText = 'Tambah Item Katalog';
+                document.getElementById('prodId').value = '';
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function saveProduct(e) {
+            e.preventDefault();
+            const id = document.getElementById('prodId').value;
+            if (!id && !isProActive() && products.length >= 5) {
+                requireProFeature('Katalog Sparepart Unlimited');
+                return;
+            }
+            const data = {
+                id: id || 'P-' + Date.now().toString().slice(-5),
+                name: document.getElementById('prodName').value.trim(),
+                category: document.getElementById('prodCategory').value,
+                stock: parseInt(document.getElementById('prodStock').value) || 0,
+                price: parseInt(document.getElementById('prodPrice').value) || 0
+            };
+
+            if (id) {
+                const idx = products.findIndex(p => p.id === id);
+                products[idx] = data;
+                showToast('Item katalog diperbarui!');
+            } else {
+                products.unshift(data);
+                showToast('Item baru ditambahkan!');
+            }
+
+            saveAllData();
+            if (supabaseClient && isProActive()) {
+                supabaseClient.from('products').upsert(data).then(({ error }) => {
+                    if (error) console.error('Supabase upsert product error:', error);
+                });
+            }
+
+            closeModal('productModal');
+            renderProductTable();
+            renderPosCatalog();
+        }
+
+        function deleteProduct(id) {
+            products = products.filter(p => p.id !== id);
+            saveAllData();
+            if (supabaseClient && isProActive()) {
+                supabaseClient.from('products').delete().eq('id', id).then();
+            }
+            renderProductTable();
+            renderPosCatalog();
+            showToast('Item dihapus dari katalog');
+        }
+
+        function renderProductTable() {
+            const tbody = document.getElementById('productTableBody');
+            tbody.innerHTML = products.map(p => `
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-3.5 px-4 font-semibold text-slate-800">${p.name}</td>
+                    <td class="py-3.5 px-4">
+                        <span class="text-xs font-medium px-2.5 py-1 rounded-lg ${p.category === 'Jasa' ? 'bg-purple-100 text-purple-700' : p.category === 'Sparepart' ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-700'}">
+                            ${p.category}
+                        </span>
+                    </td>
+                    <td class="py-3.5 px-4 font-bold text-slate-700">${formatRupiah(p.price)}</td>
+                    <td class="py-3.5 px-4 text-slate-600">${p.category === 'Jasa' ? '∞' : p.stock + ' unit'}</td>
+                    <td class="py-3.5 px-4 text-right space-x-1">
+                        <button onclick="openProductModal('${p.id}')" class="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg"><i data-lucide="edit" class="w-4 h-4"></i></button>
+                        <button onclick="deleteProduct('${p.id}')" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // --- MODUL 4: RIWAYAT & STRUK DIGITAL ---
+        function renderHistoryTable() {
+            const todayStr = new Date().toLocaleDateString('id-ID');
+            const revToday = transactions.filter(t => t.dateOnly === todayStr).reduce((sum, t) => sum + t.total, 0);
+            const revTotal = transactions.reduce((sum, t) => sum + t.total, 0);
+
+            document.getElementById('rev-today').innerText = formatRupiah(revToday);
+            document.getElementById('rev-total').innerText = formatRupiah(revTotal);
+            document.getElementById('rev-count').innerText = transactions.length + ' Nota';
+
+            const tbody = document.getElementById('historyTableBody');
+            if (transactions.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 text-sm">Belum ada riwayat transaksi.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = transactions.map((trx, idx) => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-3.5 px-4 font-mono font-bold text-blue-600 text-xs">${trx.id}</td>
+                    <td class="py-3.5 px-4 text-xs text-slate-500">${trx.timestamp}</td>
+                    <td class="py-3.5 px-4 font-medium text-slate-800">${trx.customer}</td>
+                    <td class="py-3.5 px-4 text-xs text-slate-600 max-w-xs truncate">${trx.items.map(i => `${i.name} (${i.qty}x)`).join(', ')}</td>
+                    <td class="py-3.5 px-4 font-bold text-slate-800">${formatRupiah(trx.total)}</td>
+                    <td class="py-3.5 px-4 text-right">
+                        <button onclick="viewReceiptByIndex(${idx})" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold">Lihat Struk</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function viewReceiptByIndex(idx) {
+            showReceipt(transactions[idx]);
+        }
+
+        function showReceipt(trx) {
+            const content = document.getElementById('receiptContent');
+            const itemsHtml = trx.items.map(item => `
+                <div class="mb-2">
+                    <div class="font-semibold text-slate-900">${item.name}</div>
+                    <div class="flex justify-between text-slate-600">
+                        <span>${item.qty} x ${formatRupiah(item.price)}</span>
+                        <span>${formatRupiah(item.qty * item.price)}</span>
+                    </div>
+                    ${item.warranty ? `<div class="text-[10px] text-slate-500">Garansi: ${item.warranty}</div>` : ''}
+                </div>
+            `).join('');
+
+            content.innerHTML = `
+                <div class="text-center border-b border-dashed border-slate-300 pb-3 mb-3">
+                    <h4 class="font-bold text-base uppercase tracking-wide text-slate-900">${settings.name}</h4>
+                    <p class="text-[11px] text-slate-500">${settings.address}</p>
+                    <p class="text-[11px] text-slate-500">Telp/WA: ${settings.phone}</p>
+                </div>
+
+                <div class="border-b border-dashed border-slate-300 pb-2 mb-3 text-[11px] space-y-0.5">
+                    <div class="flex justify-between"><span>No. Nota:</span><span class="font-bold">${trx.id}</span></div>
+                    <div class="flex justify-between"><span>Tanggal:</span><span>${trx.timestamp}</span></div>
+                    <div class="flex justify-between"><span>Pelanggan:</span><span>${trx.customer}</span></div>
+                    ${trx.phone ? `<div class="flex justify-between"><span>No. WA:</span><span>${trx.phone}</span></div>` : ''}
+                    <div class="flex justify-between"><span>Pembayaran:</span><span>${trx.method}</span></div>
+                </div>
+
+                <div class="border-b border-dashed border-slate-300 pb-2 mb-3">
+                    ${itemsHtml}
+                </div>
+
+                <div class="space-y-1 text-xs border-b border-dashed border-slate-300 pb-3 mb-3">
+                    <div class="flex justify-between"><span>Subtotal:</span><span>${formatRupiah(trx.subtotal)}</span></div>
+                    ${trx.discount > 0 ? `<div class="flex justify-between text-rose-600"><span>Diskon:</span><span>-${formatRupiah(trx.discount)}</span></div>` : ''}
+                    <div class="flex justify-between font-bold text-sm pt-1 text-slate-900"><span>TOTAL:</span><span>${formatRupiah(trx.total)}</span></div>
+                    <div class="flex justify-between"><span>Bayar (${trx.method}):</span><span>${formatRupiah(trx.paid)}</span></div>
+                    <div class="flex justify-between"><span>Kembali:</span><span>${formatRupiah(trx.change)}</span></div>
+                </div>
+
+                <div class="text-center text-[10px] text-slate-500">
+                    <p>${settings.footer}</p>
+                </div>
+            `;
+
+            document.getElementById('btnShareWa').onclick = () => {
+                if (!requireProFeature('Kirim Struk Digital ke WhatsApp')) return;
+                let waText = `*NOTA PEMBAYARAN - ${settings.name.toUpperCase()}*\n`;
+                waText += `No. Nota: *${trx.id}*\n`;
+                waText += `Tanggal: ${trx.timestamp}\n`;
+                waText += `Pelanggan: *${trx.customer}*\n`;
+                waText += `--------------------------------\n`;
+                trx.items.forEach(i => {
+                    waText += `• ${i.name} (${i.qty}x) = *${formatRupiah(i.qty * i.price)}*\n`;
+                    if (i.warranty) waText += `  _(Garansi: ${i.warranty})_\n`;
+                });
+                waText += `--------------------------------\n`;
+                if (trx.discount > 0) waText += `Diskon: -${formatRupiah(trx.discount)}\n`;
+                waText += `*TOTAL BAYAR: ${formatRupiah(trx.total)}*\n`;
+                waText += `Metode: ${trx.method} (LUNAS)\n\n`;
+                waText += `_${settings.footer}_`;
+
+                const phone = formatWaNumber(trx.phone);
+                const url = phone
+                    ? `https://wa.me/${phone}?text=${encodeURIComponent(waText)}`
+                    : `https://wa.me/?text=${encodeURIComponent(waText)}`;
+                window.open(url, '_blank');
+            };
+
+            const modal = document.getElementById('receiptModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function exportDataCSV() {
+            if (!requireProFeature('Export Laporan Keuangan CSV')) return;
+            if (transactions.length === 0) {
+                showToast('Belum ada data transaksi untuk diexport!');
+                return;
+            }
+            let csv = 'No Struk,Waktu,Pelanggan,No WA,Metode,Total\n';
+            transactions.forEach(t => {
+                csv += `"${t.id}","${t.timestamp}","${t.customer}","${t.phone || '-'}","${t.method}",${t.total}\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `Laporan_Kasir_${new Date().toISOString().slice(0,10)}.csv`;
+            link.click();
+        }
+
+        // --- PENGATURAN TOKO & MODAL ---
+        function applySettingsUI() {
+            document.title = `${settings.name} - Kasir & Servis HP`;
+            const brandTitle = document.getElementById('brandTitleDisplay');
+            if (brandTitle) brandTitle.innerText = settings.name;
+            const brandSub = document.getElementById('brandSubtitleDisplay');
+            if (brandSub) brandSub.innerText = settings.phone ? `WA: ${settings.phone}` : 'Kasir & Servis HP';
+            document.getElementById('storeNameDisplay').innerText = settings.name;
+            document.getElementById('storeAddressDisplay').innerText = settings.address;
+        }
+
+        function openSettingsModal() {
+            document.getElementById('setStoreName').value = settings.name;
+            document.getElementById('setStorePhone').value = settings.phone;
+            document.getElementById('setStoreAddress').value = settings.address;
+            document.getElementById('setStoreFooter').value = settings.footer;
+            document.getElementById('setSecurityPin').value = securityPin || '';
+            document.getElementById('setSupabaseUrl').value = sbConfig.url || defaultSbConfig.url;
+            document.getElementById('setSupabaseKey').value = sbConfig.key || defaultSbConfig.key;
+
+            const licBox = document.getElementById('settingsLicenseBox');
+            const licTitle = document.getElementById('settingsLicenseStatusTitle');
+            const licInfo = document.getElementById('settingsLicenseInfo');
+            const btnActPro = document.getElementById('btnSettingsActivatePro');
+
+            if (isProActive()) {
+                licBox.className = 'bg-indigo-50/80 p-3.5 rounded-xl border border-indigo-200 flex items-center justify-between gap-2 text-xs';
+                licTitle.className = 'font-bold text-indigo-900 block';
+                licTitle.innerText = 'Status Lisensi: Aktif (Terverifikasi PRO)';
+                licInfo.className = 'font-mono text-[11px] text-indigo-700';
+                licInfo.innerText = `${activeLicense.store} (${activeLicense.key})`;
+                btnActPro.classList.add('hidden');
+            } else {
+                licBox.className = 'bg-amber-50 p-3.5 rounded-xl border border-amber-200 flex items-center justify-between gap-2 text-xs';
+                licTitle.className = 'font-bold text-amber-900 block';
+                licTitle.innerText = 'Paket: Mode Gratis (Trial)';
+                licInfo.className = 'text-[11px] text-amber-700';
+                licInfo.innerText = 'Maks. 5 item katalog & 3 antrean servis';
+                btnActPro.classList.remove('hidden');
+            }
+
+            const modal = document.getElementById('settingsModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        async function saveSettings(e) {
+            e.preventDefault();
+            const newPin = document.getElementById('setSecurityPin').value.trim();
+            if (newPin) {
+                if (!requireProFeature('Kode PIN Kunci Layar')) return;
+                if (!/^[0-9]{4,6}$/.test(newPin)) {
+                    showToast('Kode PIN harus berupa 4 sampai 6 digit angka!');
+                    return;
+                }
+                securityPin = newPin;
+                localStorage.setItem('tf_security_pin', newPin);
+            }
+
+            settings = {
+                name: document.getElementById('setStoreName').value.trim(),
+                phone: document.getElementById('setStorePhone').value.trim(),
+                address: document.getElementById('setStoreAddress').value.trim(),
+                footer: document.getElementById('setStoreFooter').value.trim()
+            };
+
+            const url = normalizeSupabaseUrl(document.getElementById('setSupabaseUrl').value);
+            const key = document.getElementById('setSupabaseKey').value.trim();
+            sbConfig = { url, key };
+            localStorage.setItem('tf_supabase', JSON.stringify(sbConfig));
+
+            saveAllData();
+            applySettingsUI();
+            initSupabaseClient();
+
+            if (supabaseClient && isProActive()) {
+                const { error } = await supabaseClient.from('store_settings').upsert({ id: 1, ...settings });
+                if (error) {
+                    console.error('Supabase save settings error:', error);
+                    closeModal('settingsModal');
+                    showToast('Nama konter tersimpan di lokal (Cloud error: ' + error.message + ')');
+                    return;
+                }
+            }
+
+            closeModal('settingsModal');
+            showToast('Pengaturan berhasil disimpan!');
+        }
+
+        function resetDemoData() {
+            localStorage.clear();
+            location.reload();
+        }
+
+        function clearAllDemoData() {
+            products = [];
+            services = [];
+            transactions = [];
+            cart = [];
+            saveLocalOnly();
+            renderPosCatalog();
+            renderCart();
+            renderServiceList();
+            renderProductTable();
+            renderHistoryTable();
+            updateServiceBadge();
+            closeModal('settingsModal');
+            showToast('Semua data demo berhasil dikosongkan!');
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+    </script>
+</body>
+</html>
+```
